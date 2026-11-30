@@ -259,6 +259,14 @@ async function execKat(APP,KIND,ONLY,w=window){
     st.phase='done';
   }catch(e){ st.phase='error'; st.err.push(String(e&&e.stack||e).slice(0,300)); }
 }
+async function verify(APP,w){
+  const st=S.ver={app:APP,ok:0,bad:0};
+  const W=comp('content.v2.setting-seo-main',w); if(!W) throw new Error('verifikasi: bukan halaman Data SEO');
+  const rows=await all('perubahan3011?select=key,tab,card_id,nama_final,status&app=eq.'+APP+'&status=in.(berhasil,seo_ok)');
+  const lab={};
+  for(const tab of ['tryout','latsol','course']){ await W.call('setTab',tab); await tick(); w.document.querySelectorAll('[wire\\:click^="selectItem("]').forEach(e=>{ const k=e.getAttribute('wire:click').match(/'(.*)'/)[1]; lab[tab+':'+k.split(':')[1]]=e.innerText.replace(/\s+/g,' ').trim().replace(/\s*(Aktif|Nonaktif|Draft|Tidak Aktif)$/,''); }); }
+  for(const r of rows){ const l=lab[r.tab+':'+r.card_id]; if(r.status==='berhasil'&&l!==undefined&&norm(l)!==norm(r.nama_final)){ st.bad++; await patch(r.key,{status:'gagal',pesan:'Cek akhir: nama di aplikasi masih "'+l+'"'}); } else st.ok++; }
+}
 const PCODE={'toefl-academy':'toefl academy'};
 function frame(url){ return new Promise((res,rej)=>{ const f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:900px;height:600px;opacity:0.02;pointer-events:none;z-index:-1'; f.src=url; let done=false; const t=setTimeout(()=>{ if(!done){ done=true; rej(new Error('iframe timeout '+url)); } },120000); f.onload=async()=>{ for(let i=0;i<120;i++){ if(f.contentWindow&&f.contentWindow.Livewire&&f.contentWindow.Livewire.all().length) break; await new Promise(r=>setTimeout(r,500)); } if(!done){ done=true; clearTimeout(t); res(f); } }; document.body.appendChild(f); }); }
 async function pipeline(APPS,opt={}){
@@ -276,6 +284,7 @@ async function pipeline(APPS,opt={}){
       P.step='kategori'; f=await frame('/tryout/v2/category?p='+code); await execKat(app,'kategori',null,f.contentWindow); P.log.push(app+' kategori ok '+S.kat.ok+' gagal '+S.kat.fail); f.remove();
       if(S.stop){ P.phase='stopped'; return; }
       P.step='course'; f=await frame('/course/v2/courses?p='+code); await execKat(app,'course',null,f.contentWindow); P.log.push(app+' course ok '+S.kat.ok+' gagal '+S.kat.fail); f.remove();
+      P.step='cek akhir'; f=await frame('/content/v2/setting-seo?p='+code); await verify(app,f.contentWindow); P.log.push(app+' cek ok '+S.ver.ok+' beda '+S.ver.bad); f.remove();
       P.i++;
     }
     P.phase='done';
