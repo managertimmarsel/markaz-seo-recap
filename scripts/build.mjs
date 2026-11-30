@@ -29,6 +29,7 @@ writeFileSync(join(root, 'public/index.html'), html);
 mkdirSync(join(root, 'public/data'), { recursive: true });
 const rek = JSON.parse(rd('data/rekap.json')).map(p => ({ key: p.key, app: p.app, tab: p.tab, id: p.id, s1: p.s1, s2: p.s2, s3: p.s3, seo: p.seo, base: p.base, s4: p.s4, nkw: p.nkw, st11: p.status11, rr: !!((p.s4 && (p.s4 !== p.seo || p.s4 !== p.base)) || p.src === 'umum') }));
 writeFileSync(join(root, 'public/data/rekap.json'), JSON.stringify(rek));
+copyFileSync(join(root, 'tools/markaz-tool.js'), join(root, 'public/data/tool.js'));
 
 // Default: project Supabase "markaz-seo-recap". Anon key memang dipakai di browser (bukan rahasia);
 // akses data dibatasi oleh Row Level Security di supabase/schema.sql. Bisa ditimpa lewat env Vercel.
