@@ -86,15 +86,17 @@ function buildSeo(tab,app,F,S0,L0,cur){
   const pairs=[[S0,F],[L0,F],[stripYear(S0),stripYear(F)],[stripYear(L0),stripYear(F)]].sort((a,b)=>String(b[0]).length-String(a[0]).length);
   const T=tpl(tab,F,app); const [mtMin,mtMax]=tab==='course'?[45,60]:[60,70];
   const fy=norm(stripYear(F));
+  const yF=(String(F).match(/\b(19|20)\d{2}\b/)||[])[0], y0=(String(S0).match(/\b(19|20)\d{2}\b/)||String(L0).match(/\b(19|20)\d{2}\b/)||[])[0];
+  const yfix=t=>(yF&&y0&&yF!==y0)?String(t||'').replace(new RegExp('\\b'+y0+'\\b','g'),yF):t;
   const fix=(cur0,opts,min,max)=>{
-    const r=swap(cur0,pairs);
+    const r=swap(yfix(cur0),pairs); if(yF&&y0&&yF!==y0&&String(cur0||'').includes(y0)) r.hit=true;
     const good=r.t && norm(r.t).includes(fy) && len(r.t)>=min && len(r.t)<=max;
     if(good) return {v:r.t,src:r.hit?'ganti':'tetap'};
     const p=pick(opts,min,max); return {v:p,src:'baru'};
   };
   const mt=fix(cur.seo_title,T.mt,mtMin,mtMax);
   const md=fix(cur.seo_meta_description,T.md,130,150);
-  const dr=swap(cur.seo_description,pairs);
+  const dr=swap(yfix(cur.seo_description),pairs); if(yF&&y0&&yF!==y0&&String(cur.seo_description||'').includes(y0)) dr.hit=true;
   const ds=(dr.t&&norm(dr.t).includes(fy))?{v:dr.t,src:dr.hit?'ganti':'tetap'}:{v:T.ds,src:'baru'};
   const K0=String(cur.seo_keyword||'');
   let kw = (K0 && norm(K0)===norm(S0)) ? F : stripYear(F);
