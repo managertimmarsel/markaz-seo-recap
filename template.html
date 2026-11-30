@@ -209,6 +209,21 @@ ol.steps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
   .dgrid{grid-template-columns:1fr}
   .panel{padding:16px}
 }
+.rtab th.h5{color:var(--ok)}
+.rtab td.s5{background:color-mix(in srgb,var(--ok) 7%,transparent);min-width:240px}
+.rtab .s5v{font-weight:800;font-size:14.5px}
+.rtab td.s4b{min-width:170px}
+.rtab td.dasar{min-width:230px;font-size:13px}
+.rtab td.dasar .dl{margin-top:8px}
+.rtab td.dasar .dl b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-right:4px}
+.rtab td.dasar .dq{color:var(--fg);margin-top:2px;white-space:pre-line}
+.rtab td.dasar .dn{font-size:12px;color:var(--muted);margin-top:4px}
+.legend4 .hl5 b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rtab tr.d30-setuju>td:first-child,.rtab tr.d30-revisi>td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+.rtab tr.d30-urgent>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.rtab tr.d30-dibahas>td:first-child,.rtab tr.d30-belum>td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.rtab tr.d30-tetap>td:first-child{box-shadow:inset 3px 0 0 var(--muted)}
+@media (max-width:900px){ .rtab td.s5 .sn{background:var(--ok);color:#fff;border-color:var(--ok)} }
 /* nav badges */
 .nav .nl{flex:1;min-width:0}
 .nbadge.mut{background:rgba(255,255,255,.14);color:var(--side-fg)}
@@ -855,64 +870,81 @@ function final30(p){
   if(needReview(p)) return {d:'belum',name:p.s4||old,old,note:'Masih usulan 20/11',usul:true};
   return {d:'sesuai',name:p.s4||old,old,note:''};
 }
-let R30={app:'',d:'',q:'',onlyChg:true,lim:300};
-function vRekap30(){
-  const draw=()=>{
-    const all=REK.map(p=>({p,f:final30(p)}));
-    const chg=x=>x.f.name!==x.f.old;
-    let base=all.filter(x=>!R30.app||x.p.app===R30.app);
-    if(R30.onlyChg) base=base.filter(x=>chg(x)||['dibahas','belum','urgent'].includes(x.f.d));
-    const cnt={}; base.forEach(x=>cnt[x.f.d]=(cnt[x.f.d]||0)+1);
-    const q=R30.q.toLowerCase();
-    let list=base.filter(x=>(!R30.d||x.f.d===R30.d)&&(!q||(x.f.name+' '+x.f.old+' '+x.p.s1+' #'+x.p.id).toLowerCase().includes(q)));
-    const tot=list.length; const shown=list.slice(0,R30.lim);
-    const nChg=all.filter(chg).length, nDis=all.filter(x=>x.f.d==='dibahas').length, nBel=all.filter(x=>x.f.d==='belum').length;
-    const appName=s=>BY[s]?.name||s;
-    const row=({p,f})=>{
-      const D=D30[f.d]; const same=f.name===f.old;
-      const fin=f.usul?`<span class="old">${esc(f.name)}</span><div class="dn">Usulan, belum final</div>`:(same?`${esc(f.name)}<div class="dn">Tidak berubah</div>`:diffMark(f.name,f.old));
-      return `<tr><td><b>${esc(appName(p.app))}</b><div class="cid">${esc(p.tab)} #${esc(p.id)}</div></td>
-        <td class="old">${p.s1&&p.s1!==f.old?esc(p.s1):'<span class="count">—</span>'}</td>
-        <td>${esc(f.old)||'<span class="count">kosong</span>'}</td>
-        <td class="fin">${fin}${!f.usul&&!same?`<div class="sl">${esc(slug2(f.name))}</div>`:''}</td>
-        <td><span class="st ${D.c}">${esc(D.t)}</span>${f.note?`<div class="dn">${esc(f.note)}</div>`:''}</td></tr>`;
-    };
-    const apps=[...new Set(REK.map(p=>p.app))];
-    const ready=DBSTATE==='ok';
-    view.innerHTML=`<div class="panel"><div class="hero"><div class="t"><h2>Rekap nama final · 30/11/2026</h2><div class="chips"><span class="chip">Lanjutan Tinjauan 20/11</span><span class="chip">Tinjauan Academy + feedback SEO</span><span class="chip">Perubahan tim produk 30/11</span></div></div></div>
-      <p class="lead">Daftar ini menampilkan nama sebelumnya dan nama yang sudah disepakati dari <a href="#rekap">Tinjauan 20/11</a>. Urutannya: perubahan tim produk 30/11, lalu keputusan yang sudah dibalas tim SEO ("Jadi: …"), lalu nama revisi dari Academy, lalu saran 20/11 yang berstatus Dipakai. Card berstatus Tidak dipakai tetap memakai nama di aplikasi. Nama final yang berubah ditandai, dan slug barunya ditulis di bawahnya.</p>
-      ${ready?'':`<div class="note">${DBSTATE==='loading'?'Memuat status tinjauan…':'Data tinjauan belum termuat, nama final mungkin belum lengkap.'}</div>`}
-      <div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px">
-        <div class="cat info" style="cursor:default"><span class="n">${nChg}</span><span class="t">Nama berubah</span><span class="d">Siap dikerjakan di Markaz</span></div>
-        <div class="cat skip" style="cursor:default"><span class="n">${nDis}</span><span class="t">Masih dibahas</span><span class="d">Belum ada nama yang disepakati</span></div>
-        <div class="cat" style="cursor:default"><span class="n">${nBel}</span><span class="t">Belum ditinjau</span><span class="d">Masih memakai usulan 20/11</span></div>
-        <div class="cat bad" style="cursor:default"><span class="n">${Object.keys(URG30).length}</span><span class="t">Perubahan 30/11</span><span class="d">Dari tim produk, <a href="#urgent">lihat detail</a></span></div>
-      </div></div>
-     <div class="panel"><h2>Daftar nama</h2>
-      <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="r30q" type="search" placeholder="Cari nama atau #id..." value="${esc(R30.q)}" aria-label="Cari nama"></div>
-        <select class="sel" id="r30app" aria-label="Pilih aplikasi"><option value="">Semua aplikasi</option>${apps.map(a=>`<option value="${a}"${a===R30.app?' selected':''}>${esc(appName(a))}</option>`).join('')}</select>
-        <label class="chk"><input type="checkbox" id="r30chg"${R30.onlyChg?' checked':''}> Hanya yang berubah / perlu keputusan</label>
-        <button class="btn ghost" id="r30copy" type="button">Salin tabel</button></div>
-      <div class="dchips"><button class="dchip" data-d="" aria-pressed="${!R30.d}">Semua <b>${base.length}</b></button>${Object.keys(D30).filter(k=>cnt[k]).map(k=>`<button class="dchip" data-d="${k}" aria-pressed="${R30.d===k}"><span class="dot" style="background:${D30[k].col}"></span>${esc(D30[k].t)} <b>${cnt[k]}</b></button>`).join('')}</div>
-      <div class="tscroll r30"><table><thead><tr><th style="width:150px">Card</th><th>Nama awal</th><th>Nama sebelumnya (aplikasi 19/11)</th><th>Nama final 30/11</th><th style="width:220px">Dasar keputusan</th></tr></thead>
-       <tbody>${shown.map(row).join('')||`<tr><td colspan="5"><div class="empty">Tidak ada card yang cocok.</div></td></tr>`}</tbody></table></div>
-      ${tot>shown.length?`<p style="text-align:center;margin-top:12px"><button class="btn" id="r30more" type="button">Tampilkan semua (${tot} card)</button></p>`:`<p class="hint">${tot} card ditampilkan.</p>`}
-     </div>`;
-    const go=()=>{ R30.lim=300; draw(); };
-    $('#r30q').addEventListener('input',e=>{ R30.q=e.target.value; clearTimeout(R30._t); R30._t=setTimeout(()=>{ const pos=e.target.selectionStart; go(); const el=$('#r30q'); el.focus(); try{el.setSelectionRange(pos,pos);}catch(_){} },250); });
-    $('#r30app').addEventListener('change',e=>{ R30.app=e.target.value; go(); });
-    $('#r30chg').addEventListener('change',e=>{ R30.onlyChg=e.target.checked; go(); });
-    view.querySelectorAll('.dchip').forEach(b=>b.addEventListener('click',()=>{ R30.d=b.dataset.d; go(); }));
-    const more=$('#r30more'); if(more) more.addEventListener('click',()=>{ R30.lim=1e9; draw(); });
-    $('#r30copy').addEventListener('click',e=>{
-      const lines=[['Aplikasi','Fitur','ID','Nama awal','Nama sebelumnya (19/11)','Nama final 30/11','Slug final','Dasar keputusan','Catatan'].join('\t')]
-        .concat(list.map(({p,f})=>[appName(p.app),p.tab,p.id,p.s1||'',f.old,f.usul?'':f.name,f.usul||f.name===f.old?'':slug2(f.name),D30[f.d].t,f.note||''].join('\t')));
-      copyText(e.target,lines.join('\n'));
-    });
-  };
-  REDRAW=draw; draw();
+const R30OPEN=new Set();
+function rek30Row({p,f}){
+  const a=BY[p.app], baru=p.status11==='baru', D=D30[f.d], same=f.name===f.old;
+  const s1=baru?null:p.s1, s2=baru?null:p.s2;
+  const c3 = baru ? `<td class="step s3"><span class="sn">3</span><div class="sv">${esc(p.base)}</div><div class="count">Card baru (belum ada 11 Nov)</div></td>`
+    : (p.s3 ? `<td class="step s3"><span class="sn">3</span><div class="sv">${esc(p.s3)}</div><div class="count">Nama di aplikasi</div></td>`
+            : `<td class="step s3"><span class="sn">3</span><div class="sv"><span class="same">tetap</span></div></td>`);
+  const c4 = p.s4 ? `<div class="sv">${p.s4===p.base?'<span class="same">sama</span>':esc(p.s4)}</div>` : '<div class="sv"><span class="count">Tidak ada usulan</span></div>';
+  let c5;
+  if(f.usul) c5=`<div class="sv"><span class="st skip">Belum final</span></div><div class="count" style="margin-top:4px">Usulan: ${esc(f.name)}</div>`;
+  else if(same) c5=`<div class="sv s5v">${esc(f.name)}</div><div class="count">Tidak berubah dari nama sekarang</div>`;
+  else c5=`<div class="sv s5v">${diffMark(f.name,f.old)}</div><div class="meta4"><span class="slug">${esc(slug2(f.name))}</span>${p.s4&&f.name!==p.s4?'<span class="chip">beda dari saran 20/11</span>':''}</div>`;
+  const r=REV[p.key]||{}, fb=SEOFB[p.key]||{};
+  const cut=(s,n)=>{ s=String(s||'').replace(/\s+/g,' ').trim(); return s.length>n?s.slice(0,n-1)+'…':s; };
+  const open=R30OPEN.has(p.key), long=(r.catatan||'').length>110||(fb.feedback||'').length>110;
+  const acad = r.status&&r.status!=='menunggu' ? `<div class="dl"><b>Academy</b> <span class="st ${ST[r.status].c}">${ST[r.status].t}</span>${r.nama?` → ${esc(r.nama)}`:''}${r.catatan?`<div class="dq">${esc(open?r.catatan:cut(r.catatan,110))}</div>`:''}</div>` : '';
+  const seo = fb.feedback ? `<div class="dl"><b>Tim SEO</b><div class="dq">${esc(open?fb.feedback:cut(fb.feedback,110))}</div></div>` : '';
+  const dasar = `<span class="st ${D.c}">${esc(D.t)}</span>${f.note?`<div class="dn">${esc(f.note)}</div>`:''}${acad}${seo}${long?`<button class="linkbtn r30x">${open?'Ringkas':'Lihat lengkap'}</button>`:''}`;
+  return `<tr data-key="${esc(p.key)}" class="prow d30-${f.d}"><td class="cardc"><a href="#app-${p.app}" class="after" style="text-decoration:none">${LOGOS[p.app]?`<img class="lg" src="${LOGOS[p.app]}" alt="">`:''}${esc(a?a.name:p.app)}</a><div><span class="tab-pill">${esc(p.tab)}</span> <span class="count">#${esc(p.id)}</span></div></td>
+    ${stepCell(1,'Awal',s1)}${stepCell(2,'Perubahan pertama',s2,baru?undefined:s1)}${c3}
+    <td class="step s4b"><span class="sn">4</span>${c4}</td><td class="step s5"><span class="sn">5</span>${c5}</td><td class="dasar">${dasar}</td></tr>`;
 }
-
+function vRekap30(){
+  const K='r30';
+  const saved=(()=>{ try{ return JSON.parse(store.get(K,'{}')); }catch(e){ return {}; } })();
+  let app=saved.app||'', tab=saved.tab||'', show=saved.show||'ubah', dd=saved.dd||'', q='', limit=60;
+  const appsList=DATA.filter(a=>REK.some(p=>p.app===a.slug));
+  const rel=x=>x.f.name!==x.f.old||['dibahas','belum','urgent'].includes(x.f.d);
+  view.innerHTML=`<div class="panel"><h2>Rekap nama final yang sudah disepakati · 30/11/2026</h2>
+    <p class="lead">Lanjutan dari <a href="#rekap">Tinjauan 20/11</a>. Tahap 1–4 sama seperti di tinjauan. Tahap 5 adalah <b>nama final yang sudah disepakati</b> dari status dan catatan tim Academy, balasan tim SEO, dan perubahan tim produk 30/11. Kolom terakhir menjelaskan dasar keputusannya. Card yang masih dibahas atau belum ditinjau ditandai <b>Belum final</b>.</p>
+    <div class="stats" id="r30stats"></div></div>
+   <div class="panel"><h2>Rekap per card</h2>
+    <div class="appchips" id="r30apps"></div>
+    <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="r30q" type="search" placeholder="Cari nama di tahap mana pun, slug, #id..." aria-label="Cari card"></div>
+      <div class="seg" role="group" aria-label="Saring tab">${['','Tryout','Latsol','Course'].map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${k||'Semua tab'}</button>`).join('')}</div>
+      <select class="sel" id="r30show" aria-label="Tampilkan"><option value="ubah">Hanya yang berubah / perlu keputusan</option><option value="semua">Semua card</option></select>
+      <select class="sel" id="r30d" aria-label="Saring dasar keputusan"><option value="">Semua keputusan</option>${Object.entries(D30).map(([k,d])=>`<option value="${k}">${d.t}</option>`).join('')}</select>
+      <span class="count" id="r30c"></span></div>
+    <div class="bar" style="margin-top:-10px"><button class="btn ghost" id="r30copy">Salin nama final (untuk dieksekusi)</button></div>
+    <div class="legend4"><span><b>1</b> Awal</span><span><b>2</b> Perubahan pertama (2–11 Nov)</span><span><b>3</b> Revisi (nama di aplikasi, 19/11)</span><span><b>4</b> Saran 20/11/2026</span><span class="hl5"><b>5</b> Nama final disepakati 30/11</span><span><mark>kata</mark> = kata baru dibanding nama sekarang</span></div>
+    <div class="tscroll"><table class="rtab r30t"><thead><tr><th style="width:120px">Card</th><th>1 · Awal</th><th>2 · Perubahan pertama</th><th>3 · Revisi</th><th>4 · Saran 20/11</th><th class="h5">5 · Nama final 30/11</th><th style="width:250px">Dasar keputusan</th></tr></thead><tbody id="r30t"></tbody></table></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn ghost" id="r30more" hidden>Tampilkan lebih banyak</button></div></div>`;
+  $('#r30show').value=show; $('#r30d').value=dd;
+  const remember=()=>store.set(K,JSON.stringify({app,tab,show,dd}));
+  const all=()=>REK.map(p=>({p,f:final30(p)}));
+  const draw=()=>{
+    const A=all();
+    const nChg=A.filter(x=>!x.f.usul&&x.f.name!==x.f.old).length, nDis=A.filter(x=>x.f.d==='dibahas').length, nBel=A.filter(x=>x.f.d==='belum').length, nTol=A.filter(x=>x.f.d==='tetap').length;
+    $('#r30stats').innerHTML=`<div class="stat"><div class="k">Card aktif</div><div class="v">${A.length.toLocaleString('id-ID')}</div></div><div class="stat"><div class="k">Nama final berubah</div><div class="v" style="color:var(--ok)">${nChg}</div></div><div class="stat"><div class="k">Tetap (tidak dipakai)</div><div class="v">${nTol}</div></div><div class="stat"><div class="k">Masih dibahas</div><div class="v warn">${nDis}</div></div><div class="stat"><div class="k">Belum ditinjau</div><div class="v">${nBel}</div></div><div class="stat"><div class="k">Perubahan tim produk</div><div class="v" style="color:var(--bad)">${Object.keys(URG30).length}</div></div>${DBSTATE==='ok'?'':`<div class="note" style="grid-column:1/-1">${DBSTATE==='loading'?'Memuat status tinjauan…':'Data tinjauan belum termuat, nama final mungkin belum lengkap.'}</div>`}`;
+    $('#r30apps').innerHTML=[['','Semua aplikasi'],...appsList.map(a=>[a.slug,a.name])].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===app}">${k&&LOGOS[k]?`<img class="lg" src="${LOGOS[k]}" alt="">`:''}${esc(l)} <span class="count">${A.filter(x=>(!k||x.p.app===k)&&rel(x)).length}</span></button>`).join('');
+    const ql=q.toLowerCase();
+    const L=A.filter(x=>(!app||x.p.app===app)&&(!tab||x.p.tab===tab)&&(show==='semua'||rel(x))&&(!dd||x.f.d===dd)
+      &&(!ql||[x.p.s1,x.p.s2,x.p.s3,x.p.s4,x.f.name,slug2(x.f.name),'#'+x.p.id,BY[x.p.app]?.name].join(' ').toLowerCase().includes(ql)));
+    $('#r30c').textContent=`${L.length} card`;
+    $('#r30t').innerHTML=L.slice(0,limit).map(rek30Row).join('')||`<tr><td colspan="7"><div class="empty">Tidak ada card yang cocok.</div></td></tr>`;
+    $('#r30more').hidden=L.length<=limit; $('#r30more').textContent=`Tampilkan lebih banyak (${L.length-limit} lagi)`;
+    draw.L=L;
+  };
+  REDRAW=draw;
+  $('#r30apps').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; app=b.dataset.a; limit=60; remember(); draw(); });
+  view.querySelectorAll('.seg button[data-t]').forEach(b=>b.addEventListener('click',()=>{ tab=b.dataset.t; view.querySelectorAll('.seg button[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b)); limit=60; remember(); draw(); }));
+  $('#r30q').addEventListener('input',e=>{ q=e.target.value.trim(); limit=60; draw(); });
+  $('#r30show').addEventListener('change',e=>{ show=e.target.value; limit=60; remember(); draw(); });
+  $('#r30d').addEventListener('change',e=>{ dd=e.target.value; limit=60; remember(); draw(); });
+  $('#r30more').addEventListener('click',()=>{ limit+=100; draw(); });
+  $('#r30t').addEventListener('click',e=>{ const b=e.target.closest('.r30x'); if(!b) return; const k=b.closest('tr').dataset.key; R30OPEN.has(k)?R30OPEN.delete(k):R30OPEN.add(k); draw(); });
+  $('#r30copy').addEventListener('click',()=>{
+    const rows=(draw.L||[]).filter(x=>!x.f.usul&&x.f.name!==x.f.old);
+    if(!rows.length){ toast('Tidak ada nama final yang berubah di tampilan ini.'); return; }
+    const tsv=[['Aplikasi','Tab','ID','1 Awal','2 Perubahan pertama','3 Nama sekarang (19/11)','4 Saran 20/11','5 Nama final 30/11','Slug final','Dasar keputusan','Catatan'].join('\t'),
+      ...rows.map(({p,f})=>[BY[p.app]?.name||p.app,p.tab,p.id,p.s1||'',p.s2||'',f.old,p.s4||'',f.name,slug2(f.name),D30[f.d].t,(f.note||'').replace(/\s+/g,' ')].join('\t'))].join('\n');
+    try{ navigator.clipboard.writeText(tsv).then(()=>toast(`${rows.length} baris disalin (format tabel, bisa ditempel ke Sheets).`),()=>toast('Gagal menyalin.')); }catch(err){ toast('Gagal menyalin.'); }
+  });
+  draw();
+}
 /* ---------- helpers ---------- */
 const stripCount = s=>String(s||'').replace(/\s*\(\d+\)\s*$/,'').trim();
 function lenTag(s,min,max){ const t=stripCount(s); if(!t) return ''; const n=[...t].length; const ok=n>=min&&n<=max; return `<span class="len ${ok?'ok':'warn'}" title="Batas ${min}–${max} karakter">${n} kar.</span>`; }
