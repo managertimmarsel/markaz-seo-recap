@@ -287,7 +287,7 @@ async function verify(APP,w){
   for(const tab of ['tryout','latsol','course']){ await W.call('setTab',tab); await tick(); w.document.querySelectorAll('[wire\\:click^="selectItem("]').forEach(e=>{ const k=e.getAttribute('wire:click').match(/'(.*)'/)[1]; lab[tab+':'+k.split(':')[1]]=e.innerText.replace(/\s+/g,' ').trim().replace(/\s*(Aktif|Nonaktif|Draft|Tidak Aktif)$/,''); }); }
   for(const r of rows){ const l=lab[r.tab+':'+r.card_id]; if(r.status==='berhasil'&&l!==undefined&&norm(l)!==norm(r.nama_final)){ st.bad++; await patch(r.key,{status:'gagal',pesan:'Cek akhir: nama di aplikasi masih "'+l+'"'}); } else st.ok++; }
 }
-const PCODE={'toefl-academy':'toefl academy'};
+const PCODE={'toefl-academy':'toeflacademy'};
 function frame(url){ return new Promise((res,rej)=>{ const f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:900px;height:600px;opacity:0.02;pointer-events:none;z-index:-1'; f.src=url; let done=false; const t=setTimeout(()=>{ if(!done){ done=true; rej(new Error('iframe timeout '+url)); } },120000); f.onload=async()=>{ for(let i=0;i<120;i++){ if(f.contentWindow&&f.contentWindow.Livewire&&f.contentWindow.Livewire.all().length) break; await new Promise(r=>setTimeout(r,500)); } if(!done){ done=true; clearTimeout(t); res(f); } }; document.body.appendChild(f); }); }
 async function pipeline(APPS,opt={}){
   const P=S.pipe={apps:APPS,i:0,app:'',step:'',log:[],phase:'run'};
