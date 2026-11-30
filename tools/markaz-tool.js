@@ -126,6 +126,7 @@ function plan(REK,REV,FB,LIVE){
     if(urgName){ f={d:'urgent',name:urgName,note:'Perubahan tim produk 30/11'}; }
     const row={...base,key:p.key,nama_final:f.name,dasar:f.d};
     if(f.d==='dibahas'){ out.push({...row,status:'lewat',pesan:'Masih dibahas: '+f.note,seo_after:null,kat_after:null}); continue; }
+    if(f.d==='belum'){ out.push({...row,status:'lewat',pesan:'Belum ditinjau tim Academy. Dilewati dulu sampai dibahas.',seo_after:null,kat_after:null}); continue; }
     if(f.d==='tetap'){ out.push({...row,nama_final:L.label,status:'lewat',pesan:f.note+'. Nama tetap.',seo_after:null,kat_after:null}); continue; }
     if(!urgName && norm(p.base)!==nl && norm(f.name)!==nl){ out.push({...row,status:'lewat',pesan:`Nama di aplikasi sudah berubah setelah 19/11 (dulu "${p.base}"). Perlu dicek sebelum diubah.`,seo_after:null,kat_after:null}); continue; }
     const F=f.name;
