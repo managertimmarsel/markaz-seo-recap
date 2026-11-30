@@ -224,6 +224,14 @@ ol.steps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
 .rtab tr.d30-dibahas>td:first-child,.rtab tr.d30-belum>td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .rtab tr.d30-tetap>td:first-child{box-shadow:inset 3px 0 0 var(--muted)}
 @media (max-width:900px){ .rtab td.s5 .sn{background:var(--ok);color:#fff;border-color:var(--ok)} }
+.p30det{font-size:13px}
+.p30det td{vertical-align:top}
+.p30det td.f{font-weight:800;color:var(--muted);font-size:12px;white-space:nowrap;width:140px}
+.p30det td.chg{background:var(--accent-soft)}
+.rtab tr.p30-berhasil>td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+.rtab tr.p30-gagal>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.rtab tr.p30-rencana>td:first-child,.rtab tr.p30-seo_ok>td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.fbed input.p30n{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:2px 0 6px;font:inherit;background:var(--surface);color:var(--fg)}
 /* nav badges */
 .nav .nl{flex:1;min-width:0}
 .nbadge.mut{background:rgba(255,255,255,.14);color:var(--side-fg)}
@@ -374,13 +382,14 @@ mark{background:color-mix(in srgb,var(--warn) 22%,transparent);color:inherit;bor
       </nav>
       <div class="side-label">Rekap Nama</div>
       <nav class="nav">
-        <a href="#rekap30" data-v="rekap30" data-label="rekap nama 30/11 final disepakati terbaru"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg><span class="nl">Rekap Nama 30/11</span><span class="nbadge new">Baru</span></a>
+        <a href="#rekap30" data-v="rekap30" data-label="rekap nama 30/11 final disepakati"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg><span class="nl">Rekap Nama 30/11</span></a>
         <a href="#rekap" data-v="rekap" data-label="rekap nama 20/11 tinjauan academy 4 tahap revisi usulan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="nl">Tinjauan 20/11</span><span class="nbadge warn" id="propBadge" title="Card yang belum ditinjau tim Academy"></span></a>
         <a href="#rumus20" data-v="rumus20" data-label="rumus revisi 20/11 penamaan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="nl">Rumus Revisi 20/11</span></a>
       </nav>
       <div class="side-label">Perubahan di Markaz</div>
       <nav class="nav">
-        <a href="#urgent" data-v="urgent" data-label="perubahan 30/11 urgent tim produk jadiasn tiu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><span class="nl">Perubahan 30/11</span><span class="nbadge">6</span></a>
+        <a href="#p3011" data-v="p3011" data-label="perubahan 30/11 hasil eksekusi nama final feedback academy revisi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12"/><path d="m12 6 6 6-6 6"/><path d="M20 4v16"/></svg><span class="nl">Perubahan 30/11</span><span class="nbadge new">Baru</span></a>
+        <a href="#urgent" data-v="urgent" data-label="perubahan tim produk 30/11 urgent jadiasn tiu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><span class="nl">Tim Produk 30/11</span><span class="nbadge">6</span></a>
         <a href="#perubahan" data-v="perubahan" data-label="perubahan 19/11 cek ulang sinkron"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4l3 2"/></svg><span class="nl">Cek Ulang 19/11</span><span class="nbadge mut" id="chgBadge"></span></a>
         <a href="#meeting" data-v="meeting" data-label="catatan meeting 20/11 keputusan ojk tryout sekdin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l4 4v14H4V3h4z"/><path d="M8 11h8M8 15h8M8 7h4"/></svg><span class="nl">Catatan Meeting 20/11</span></a>
       </nav>
@@ -602,10 +611,119 @@ async function initStore(){
   const t=setTimeout(()=>{ if(DBSTATE==='loading'){ DBSTATE='slow'; refreshStore(); } },10000);
   try{ REV=await loadAll(); clearTimeout(t); DBSTATE='ok'; }catch(e){ clearTimeout(t); DBSTATE='error'; }
   try{ SEOFB=await loadFb(); }catch(e){}
+  loadP30();
   refreshStore();
   try{ DBX.channel('review-live').on('postgres_changes',{event:'*',schema:'public',table:'review'},pl=>{ const r=pl.new&&pl.new.key?pl.new:null; if(r){ REV={...REV,[r.key]:rowToRev(r)}; } else if(pl.old&&pl.old.key){ const o={...REV}; delete o[pl.old.key]; REV=o; } refreshStore(); }).subscribe(); }catch(e){}
   try{ DBX.channel('seo-fb-live').on('postgres_changes',{event:'*',schema:'public',table:'seo_feedback'},pl=>{ const r=pl.new&&pl.new.key?pl.new:null; if(r){ SEOFB={...SEOFB,[r.key]:rowToFb(r)}; } refreshStore(); }).subscribe(); }catch(e){}
   setInterval(async()=>{ if(document.hidden) return; try{ SEOFB=await loadFb(); }catch(e){} try{ REV=await loadAll(); if(DBSTATE!=='ok'){ DBSTATE='ok'; } refreshStore(); }catch(e){} },60000);
+}
+/* ---------- perubahan 30/11 (hasil eksekusi + feedback Academy) ---------- */
+let P30=[], P30ST='loading', FB30={}; const P30OPEN=new Set(), P30DRAFT={}, P30DET=new Set();
+const rowToFb30=r=>({k:r.keputusan||'',catatan:r.catatan||'',nama:r.nama_usulan||'',by:r.reviewer||'',at:r.updated_at||''});
+async function loadP30(){
+  if(!DBX){ P30ST='off'; return; }
+  try{
+    let out=[],from=0; for(;;){ const {data,error}=await DBX.from('perubahan3011').select('*').order('app').order('tab').range(from,from+999); if(error) throw error; out=out.concat(data); if(data.length<1000) break; from+=1000; }
+    P30=out; const fb={}; from=0; for(;;){ const {data,error}=await DBX.from('feedback3011').select('*').range(from,from+999); if(error) throw error; data.forEach(r=>fb[r.key]=rowToFb30(r)); if(data.length<1000) break; from+=1000; }
+    FB30=fb; P30ST='ok';
+  }catch(e){ P30ST='error'; }
+  refreshStore();
+  if(!loadP30.sub){ loadP30.sub=1;
+    try{ DBX.channel('fb3011-live').on('postgres_changes',{event:'*',schema:'public',table:'feedback3011'},pl=>{ const r=pl.new&&pl.new.key?pl.new:null; if(r){ FB30={...FB30,[r.key]:rowToFb30(r)}; refreshStore(); } }).subscribe(); }catch(e){}
+    try{ DBX.channel('p3011-live').on('postgres_changes',{event:'*',schema:'public',table:'perubahan3011'},pl=>{ const r=pl.new&&pl.new.key?pl.new:null; if(r){ const i=P30.findIndex(x=>x.key===r.key); if(i>=0) P30[i]=r; else P30.push(r); P30=[...P30]; refreshStore(); } }).subscribe(); }catch(e){}
+  }
+}
+async function saveFb30(key,patch){
+  if(!DBX){ toast('Database belum tersambung, feedback tidak tersimpan.'); return false; }
+  if(!ME) return askName();
+  const cur=FB30[key]||{k:'',catatan:'',nama:''}; const body={...cur,...patch,by:ME,at:new Date().toISOString()};
+  FB30={...FB30,[key]:body}; refreshStore();
+  try{
+    const row={key,keputusan:body.k||null,catatan:body.catatan||'',nama_usulan:body.nama||'',reviewer:ME,updated_at:body.at};
+    const {error}=await DBX.from('feedback3011').upsert(row,{onConflict:'key'}); if(error) throw error;
+    await DBX.from('feedback3011_log').insert({key,keputusan:row.keputusan,catatan:row.catatan,nama_usulan:row.nama_usulan,reviewer:ME});
+    return true;
+  }catch(e){ toast('Gagal menyimpan feedback, coba lagi.'); const o={...FB30}; if(cur.at) o[key]=cur; else delete o[key]; FB30=o; refreshStore(); return false; }
+}
+const PS={berhasil:{t:'Berhasil diubah',c:'ok'},seo_ok:{t:'Data SEO diubah, mirror menunggu',c:'info'},rencana:{t:'Belum dieksekusi',c:'skip'},gagal:{t:'Gagal',c:'bad'},lewat:{t:'Dilewati',c:'skip'},sesuai:{t:'Sudah sesuai',c:'ok'}};
+const PD={urgent:'Perubahan tim produk 30/11',setuju:'Dipakai (saran 20/11)',revisi:'Revisi disepakati',belum:'Belum ditinjau, memakai usulan 20/11',dibahas:'Masih dibahas',tetap:'Tidak dipakai',sesuai:'Sudah sesuai rumus',tidak_ada:'Tidak ada di rekap 19–20/11'};
+const SEOLAB={seo_name:'Nama (SEO)',seo_title:'Meta title',seo_meta_description:'Meta description',seo_path_url:'URL slug',seo_keyword:'Keyword',seo_description:'Deskripsi'};
+function p30Row(r){
+  const a=BY[r.app], st=PS[r.status]||{t:r.status,c:'skip'}, fb=FB30[r.key]||{}, open=P30OPEN.has(r.key), det=P30DET.has(r.key);
+  const changed=r.nama_final&&r.nama_final!==r.nama_before&&['berhasil','seo_ok','rencana','gagal'].includes(r.status);
+  const sb=r.seo_before||{}, sa=r.seo_after||{};
+  const fin = changed?`<div class="sv s5v">${diffMark(r.nama_final,r.nama_before)}</div>`:`<div class="sv">${esc(r.nama_final||r.nama_before)}</div>${r.status==='lewat'||r.status==='sesuai'?'<div class="count">Tidak diubah</div>':''}`;
+  const slug = sa.seo_path_url&&sa.seo_path_url!==sb.seo_path_url ? `<div class="meta4"><span class="slug">${esc(sa.seo_path_url)}</span>${sb.seo_path_url?`<span class="count">dulu ${esc(sb.seo_path_url)}</span>`:''}</div>`:'';
+  const detail = r.seo_after ? `<button class="linkbtn p30d">${det?'Tutup isian SEO':'Lihat isian SEO'}</button>`:'';
+  const dis=!DBX?'disabled':'';
+  const fbc = open ? `<div class="fbed"><label class="count">Nama usulan (opsional)</label><input class="p30n" value="${esc(P30DRAFT[r.key]?.nama??fb.nama??'')}" placeholder="Tulis nama lain bila perlu" ${dis}><textarea class="p30c" placeholder="Catatan tim Academy" aria-label="Catatan tim Academy" ${dis}>${esc(P30DRAFT[r.key]?.catatan??fb.catatan??'')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="btn p30s" ${dis}>Simpan</button><button class="btn ghost p30x">Batal</button></div></div>`
+    : `<div class="rv" role="group" aria-label="Perlu revisi?"><button class="rvb revisi p30k" data-k="revisi" aria-pressed="${fb.k==='revisi'}" ${dis}>Revisi</button><button class="rvb setuju p30k" data-k="tidak" aria-pressed="${fb.k==='tidak'}" ${dis}>Tidak</button></div>
+      ${fb.at?`<div class="count" style="margin-top:6px">${fb.by?esc(fb.by)+' · ':''}${esc(fmtAt(fb.at))}</div>`:''}${fb.nama?`<div class="rnote"><b>Usulan:</b> ${esc(fb.nama)}</div>`:''}${fb.catatan?`<div class="rnote">${esc(fb.catatan)}</div>`:''}
+      <button class="linkbtn p30o">${fb.catatan||fb.nama?'Ubah feedback':'Tambah feedback'}</button>`;
+  const detRow = det&&r.seo_after ? `<tr class="detail"><td colspan="5"><div class="tscroll"><table class="p30det"><thead><tr><th>Kolom</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>${Object.keys(SEOLAB).map(k=>{ const b=sb[k]??'', s=sa[k]??''; return `<tr><td class="f">${SEOLAB[k]}</td><td>${b?esc(b):'<span class="count">(kosong)</span>'}</td><td class="${b!==s?'chg':''}">${esc(s)}${k==='seo_title'||k==='seo_meta_description'?` <span class="count">${[...String(s)].length} kar.</span>`:''}</td></tr>`; }).join('')}
+      <tr><td class="f">Nama di aplikasi</td><td>${esc((r.kat_before&&r.kat_before.name)||r.nama_before)}</td><td class="${(r.kat_after&&r.kat_after.name)!==r.nama_before?'chg':''}">${esc((r.kat_after&&r.kat_after.name)||'')}</td></tr></tbody></table></div></td></tr>`:'';
+  return `<tr data-key="${esc(r.key)}" class="prow p30-${r.status}"><td class="cardc"><a href="#app-${r.app}" class="after" style="text-decoration:none">${LOGOS[r.app]?`<img class="lg" src="${LOGOS[r.app]}" alt="">`:''}${esc(a?a.name:r.app)}</a><div><span class="tab-pill">${esc(r.tab)}</span> <span class="count">#${esc(r.card_id)}</span></div></td>
+    <td class="step"><div class="sv">${esc(r.nama_before)}</div>${sb.seo_name&&sb.seo_name!==r.nama_before&&!sb._skip?`<div class="count">Data SEO: ${esc(sb.seo_name)}</div>`:''}</td>
+    <td class="step s5">${fin}${slug}${detail}</td>
+    <td><span class="st ${st.c}">${esc(st.t)}</span>${r.pesan&&r.status!=='berhasil'?`<div class="dn">${esc(String(r.pesan).split(' · ')[0])}</div>`:''}<div class="dn">${esc(PD[r.dasar]||'')}</div></td>
+    <td class="seoc">${fbc}</td></tr>${detRow}`;
+}
+let P30F={app:'',st:'ubah',fb:'',q:'',limit:60};
+function vPerubahan3011(){
+  view.innerHTML=`<div class="panel"><h2>Perubahan nama di Markaz · 30/11/2026</h2>
+    <p class="lead">Rekap nama sebelumnya dan nama final yang sudah diubah di Markaz (Data SEO, lalu nama dan deskripsi di Data Kategori atau Data Course). Nama final diambil dari <a href="#rekap30">Rekap Nama 30/11</a>: yang sudah disepakati dan yang belum ditinjau (memakai usulan 20/11). Card yang masih dibahas atau tidak dipakai tidak diubah. Tim Academy, beri feedback di kolom paling kanan: <b>Revisi</b> bila nama perlu diubah lagi, atau <b>Tidak</b> bila sudah oke, lalu tambahkan catatan bila perlu.</p>
+    <div class="stats" id="p30stats"></div></div>
+   <div class="panel"><h2>Daftar perubahan</h2>
+    <div class="appchips" id="p30apps"></div><div id="p30note"></div>
+    <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="p30q" type="search" placeholder="Cari nama, slug, #id..." aria-label="Cari card"></div>
+      <select class="sel" id="p30st" aria-label="Saring status"><option value="ubah">Yang diubah / akan diubah</option><option value="berhasil">Berhasil diubah</option><option value="gagal">Gagal</option><option value="rencana">Belum dieksekusi</option><option value="lewat">Dilewati</option><option value="sesuai">Sudah sesuai</option><option value="semua">Semua card</option></select>
+      <select class="sel" id="p30fb" aria-label="Saring feedback"><option value="">Semua feedback</option><option value="belum">Belum ada feedback</option><option value="revisi">Perlu revisi</option><option value="tidak">Tidak perlu revisi</option></select>
+      <span class="count" id="p30c"></span></div>
+    <div class="bar" style="margin-top:-10px"><button class="btn ghost" id="p30copy">Salin daftar (format tabel)</button></div>
+    <div class="tscroll"><table class="rtab p30t"><thead><tr><th style="width:120px">Card</th><th>Nama sebelumnya</th><th class="h5">Nama final 30/11</th><th style="width:200px">Status</th><th class="hseo" style="width:230px">Feedback tim Academy</th></tr></thead><tbody id="p30t"></tbody></table></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn ghost" id="p30more" hidden>Tampilkan lebih banyak</button></div></div>`;
+  $('#p30st').value=P30F.st; $('#p30fb').value=P30F.fb; $('#p30q').value=P30F.q;
+  const isUbah=r=>['berhasil','seo_ok','rencana','gagal'].includes(r.status);
+  const list=()=>{ const q=P30F.q.toLowerCase(); return P30.filter(r=>(!P30F.app||r.app===P30F.app)
+      &&(P30F.st==='semua'||(P30F.st==='ubah'?isUbah(r):(P30F.st==='berhasil'?['berhasil','seo_ok'].includes(r.status):r.status===P30F.st)))
+      &&(!P30F.fb||(P30F.fb==='belum'?!FB30[r.key]?.k:FB30[r.key]?.k===P30F.fb))
+      &&(!q||[r.nama_before,r.nama_final,r.card_id,'#'+r.card_id,r.seo_after&&r.seo_after.seo_path_url,BY[r.app]?.name].join(' ').toLowerCase().includes(q))); };
+  const draw=()=>{
+    const n=s=>P30.filter(r=>s.includes(r.status)).length;
+    const nfb=P30.filter(r=>isUbah(r)&&FB30[r.key]?.k).length, nrev=P30.filter(r=>FB30[r.key]?.k==='revisi').length;
+    $('#p30stats').innerHTML=P30ST!=='ok'?`<div class="note" style="grid-column:1/-1">${P30ST==='loading'?'Memuat data perubahan…':'Data perubahan belum bisa dimuat.'}</div>`:
+      `<div class="stat"><div class="k">Berhasil diubah</div><div class="v ok">${n(['berhasil'])}</div></div><div class="stat"><div class="k">Belum selesai</div><div class="v">${n(['rencana','seo_ok'])}</div></div><div class="stat"><div class="k">Gagal</div><div class="v" style="color:var(--bad)">${n(['gagal'])}</div></div><div class="stat"><div class="k">Sudah sesuai</div><div class="v">${n(['sesuai'])}</div></div><div class="stat"><div class="k">Dilewati</div><div class="v">${n(['lewat'])}</div></div><div class="stat"><div class="k">Feedback Academy</div><div class="v">${nfb}${nrev?` <span style="font-size:14px;color:var(--warn)">(${nrev} revisi)</span>`:''}</div></div>`;
+    const apps=DATA.filter(a=>P30.some(r=>r.app===a.slug));
+    $('#p30apps').innerHTML=[['','Semua aplikasi'],...apps.map(a=>[a.slug,a.name])].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===P30F.app}">${k&&LOGOS[k]?`<img class="lg" src="${LOGOS[k]}" alt="">`:''}${esc(l)} <span class="count">${P30.filter(r=>(!k||r.app===k)&&isUbah(r)).length}</span></button>`).join('');
+    $('#p30note').innerHTML=storeNote();
+    const L=list(); $('#p30c').textContent=`${L.length} card`;
+    $('#p30t').innerHTML=L.slice(0,P30F.limit).map(p30Row).join('')||`<tr><td colspan="5"><div class="empty">${P30ST==='ok'?'Tidak ada card yang cocok.':'Memuat…'}</div></td></tr>`;
+    $('#p30more').hidden=L.length<=P30F.limit; $('#p30more').textContent=`Tampilkan lebih banyak (${L.length-P30F.limit} lagi)`;
+    draw.L=L;
+  };
+  REDRAW=draw;
+  $('#p30apps').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; P30F.app=b.dataset.a; P30F.limit=60; draw(); });
+  $('#p30q').addEventListener('input',e=>{ P30F.q=e.target.value.trim(); P30F.limit=60; draw(); });
+  $('#p30st').addEventListener('change',e=>{ P30F.st=e.target.value; P30F.limit=60; draw(); });
+  $('#p30fb').addEventListener('change',e=>{ P30F.fb=e.target.value; P30F.limit=60; draw(); });
+  $('#p30more').addEventListener('click',()=>{ P30F.limit+=100; draw(); });
+  $('#p30t').addEventListener('input',e=>{ const tr=e.target.closest('tr[data-key]'); if(!tr) return; P30DRAFT[tr.dataset.key]={nama:tr.querySelector('.p30n')?.value??'',catatan:tr.querySelector('.p30c')?.value??''}; });
+  $('#p30t').addEventListener('click',async e=>{
+    const tr=e.target.closest('tr[data-key]'); if(!tr) return; const key=tr.dataset.key;
+    const kb=e.target.closest('.p30k'); if(kb){ const k=kb.dataset.k; const cur=FB30[key]?.k; const ok=await saveFb30(key,{k:cur===k?'':k}); if(ok!==false&&k==='revisi'&&cur!=='revisi'){ P30OPEN.add(key); draw(); } return; }
+    if(e.target.closest('.p30d')){ P30DET.has(key)?P30DET.delete(key):P30DET.add(key); draw(); return; }
+    if(e.target.closest('.p30o')){ P30OPEN.add(key); draw(); const ta=$('#p30t').querySelector(`tr[data-key="${CSS.escape(key)}"] .p30c`); if(ta) ta.focus(); return; }
+    if(e.target.closest('.p30x')){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); return; }
+    if(e.target.closest('.p30s')){ const d=P30DRAFT[key]||{}; const nama=(d.nama??tr.querySelector('.p30n').value).trim(), cat=(d.catatan??tr.querySelector('.p30c').value).trim(); const ok=await saveFb30(key,{nama,catatan:cat}); if(ok!==false){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); } }
+  });
+  $('#p30copy').addEventListener('click',()=>{
+    const L=draw.L||[]; if(!L.length){ toast('Tidak ada baris untuk disalin.'); return; }
+    const tsv=[['Aplikasi','Tab','ID','Nama sebelumnya','Nama final 30/11','Slug lama','Slug baru','Status','Keterangan','Dasar keputusan','Feedback Academy','Nama usulan','Catatan Academy','Peninjau'].join('\t'),
+      ...L.map(r=>{ const f=FB30[r.key]||{}; return [BY[r.app]?.name||r.app,r.tab,r.card_id,r.nama_before,r.nama_final,(r.seo_before&&r.seo_before.seo_path_url)||'',(r.seo_after&&r.seo_after.seo_path_url)||'',(PS[r.status]||{}).t||r.status,(r.pesan||'').replace(/\s+/g,' '),PD[r.dasar]||'',f.k==='revisi'?'Revisi':f.k==='tidak'?'Tidak':'',f.nama||'',(f.catatan||'').replace(/\s+/g,' '),f.by||''].join('\t'); })].join('\n');
+    try{ navigator.clipboard.writeText(tsv).then(()=>toast(`${L.length} baris disalin.`),()=>toast('Gagal menyalin.')); }catch(err){ toast('Gagal menyalin.'); }
+  });
+  draw();
+  if(P30ST!=='ok'&&DBX) loadP30();
 }
 function askName(){
   toast('Isi nama kamu dulu di kotak "Nama peninjau" di atas daftar.');
@@ -1008,7 +1126,8 @@ function setActive(v){
 /* ---------- views ---------- */
 function vPlatform(){
   const f = store.get('pf','semua');
-  view.innerHTML = `<a class="banner info" href="#rekap30"><div><b>Rekap Nama 30/11: nama final yang sudah disepakati</b><div class="count">Gabungan tinjauan tim Academy, feedback tim SEO, dan perubahan tim produk 30/11</div></div><span class="go">Buka rekap →</span></a>
+  view.innerHTML = `<a class="banner info" href="#p3011"><div><b>Perubahan 30/11: nama final sudah diubah di Markaz</b><div class="count">Lihat nama sebelumnya dan nama final per card, lalu beri feedback: Revisi atau Tidak</div></div><span class="go">Lihat perubahan →</span></a>
+    <a class="banner info" href="#rekap30"><div><b>Rekap Nama 30/11: nama final yang sudah disepakati</b><div class="count">Gabungan tinjauan tim Academy, feedback tim SEO, dan perubahan tim produk 30/11</div></div><span class="go">Buka rekap →</span></a>
     <a class="banner" href="#urgent"><div><b>Urgent 30/11: 6 card JadiASN diubah tim produk</b><div class="count">3 card ganti isi Data SEO (Penalaran Induktif, Perbandingan Kuantitatif, Soal Cerita) · 2 rapikan nama kategori · 1 cek ulang Tryout SKD CPNS 2026</div></div><span class="go">Lihat perubahan →</span></a>
     <a class="banner" href="#perubahan"><div><b>Cek ulang 19/11: ${NEED_TOT} card perlu ditindaklanjuti</b><div class="count">${CHG_TOT.beda+CHG_TOT.baru_beda} nama di aplikasi berbeda dari Data SEO (${YEAR_TOT} hanya beda tahun) · ${CHG_TOT.kosong_baru+CHG_TOT.kosong_lama} card aktif tanpa Data SEO · ${CHG_TOT.nonaktif} dinonaktifkan</div></div><span class="go">Lihat perubahan →</span></a>
     <a class="banner info" href="#rekap"><div><b>Revisi 20/11/2026: ${REVIEWABLE.length} card dengan saran nama baru menunggu tinjauan tim Academy</b><div class="count">Rekap 4 tahap per card: awal → perubahan pertama → revisi → saran revisi terbaru</div></div><span class="go">Buka rekap →</span></a>
@@ -1162,12 +1281,12 @@ function vApp(a){
 }
 
 /* ---------- router ---------- */
-const TITLES={platform:'Pilih Platform',rekap30:'Rekap Nama 30/11',urgent:'Perubahan 30/11',perubahan:'Cek Ulang 19/11',meeting:'Catatan Meeting 20/11',rekap:'Tinjauan Nama 20/11',rumus20:'Rumus Revisi 20/11/2026',usulan:'Rekap Nama 20/11/2026',ringkasan:'Ringkasan',rumus:'Rumus SEO',cek:'Cek Isian',kendala:'Kendala & Tindak Lanjut'};
+const TITLES={platform:'Pilih Platform',rekap30:'Rekap Nama 30/11',p3011:'Perubahan 30/11',urgent:'Perubahan Tim Produk 30/11',perubahan:'Cek Ulang 19/11',meeting:'Catatan Meeting 20/11',rekap:'Tinjauan Nama 20/11',rumus20:'Rumus Revisi 20/11/2026',usulan:'Rekap Nama 20/11/2026',ringkasan:'Ringkasan',rumus:'Rumus SEO',cek:'Cek Isian',kendala:'Kendala & Tindak Lanjut'};
 function route(){
   let v=(location.hash||'#platform').slice(1); if(!TITLES[v]&&!v.startsWith('app-')) v='platform';
   setActive(v); REDRAW=null;
   if(v.startsWith('app-')){ const a=BY[v.slice(4)]; $('#title').textContent=a?a.name:'Pilih Platform'; $('#crumb').innerHTML=`<a href="#platform">Pilih Platform</a><span>/</span><span>Tier ${a?a.tier:''}</span>`; vApp(a); }
-  else { $('#title').textContent=TITLES[v]; $('#crumb').innerHTML=v==='platform'?'<span>Markaz SEO</span>':'<a href="#platform">Pilih Platform</a>'; ({platform:vPlatform,rekap30:vRekap30,urgent:vUrgent,perubahan:vPerubahan,meeting:vMeeting,rekap:vRekap,rumus20:vRumus20,usulan:vRekap,ringkasan:vRingkasan,rumus:vRumus,cek:vCek,kendala:vKendala})[v](); }
+  else { $('#title').textContent=TITLES[v]; $('#crumb').innerHTML=v==='platform'?'<span>Markaz SEO</span>':'<a href="#platform">Pilih Platform</a>'; ({platform:vPlatform,rekap30:vRekap30,p3011:vPerubahan3011,urgent:vUrgent,perubahan:vPerubahan,meeting:vMeeting,rekap:vRekap,rumus20:vRumus20,usulan:vRekap,ringkasan:vRingkasan,rumus:vRumus,cek:vCek,kendala:vKendala})[v](); }
   document.body.classList.remove('nav-open');
   window.scrollTo(0,0);
 }
