@@ -156,20 +156,20 @@ const norm=s=>String(s||'').toLowerCase().replace(/\s+-\s+/g,' ').replace(/\s+/g
 const tick=()=>Promise.resolve();
 const all=async(path)=>{ let out=[],from=0; for(;;){ const r=await fetch(SB+path,{headers:{...H,Range:`${from}-${from+999}`}}); const j=await r.json(); if(!Array.isArray(j)) throw new Error(JSON.stringify(j).slice(0,200)); out=out.concat(j); if(j.length<1000) break; from+=1000; } return out; };
 const patch=(key,body)=>fetch(SB+'perubahan3011?key=eq.'+encodeURIComponent(key),{method:'PATCH',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({...body,updated_at:new Date().toISOString()})});
-const comp=fp=>{ const c=Livewire.all().map(x=>x.__instance||x).find(i=>i.fingerprint&&i.fingerprint.name===fp); return c?Livewire.find(c.id):null; };
+const comp=(fp,w=window)=>{ const LW=w.Livewire; if(!LW) return null; const c=LW.all().map(x=>x.__instance||x).find(i=>i.fingerprint&&i.fingerprint.name===fp); return c?LW.find(c.id):null; };
 const S=window.__T=window.__T||{};
 const F6=['seo_name','seo_title','seo_description','seo_path_url','seo_meta_description','seo_keyword'];
 async function selectItem(W,ik){ for(let a=0;a<4;a++){ await W.call('selectItem',ik); await tick(); if(W.__instance.data.selectedKey===ik) return true; } return false; }
-async function read(APP){
+async function read(APP,w=window){
   const st=S.read={app:APP,phase:'start',done:0,total:0,err:[]};
   try{
-    const W=comp('content.v2.setting-seo-main'); if(!W) throw new Error('bukan halaman Data SEO');
+    const W=comp('content.v2.setting-seo-main',w); if(!W) throw new Error('bukan halaman Data SEO');
     const REK=(await (await fetch(REKURL)).json()).filter(p=>p.app===APP);
     const skipRead=(tab,label)=>{ const T={tryout:'Tryout',latsol:'Latsol',course:'Course'}[tab]; const m=REK.filter(p=>p.tab===T&&norm(p.base)===norm(label)); return m.length===1&&!m[0].rr&&norm(m[0].seo)===norm(label); };
     const rows=[];
     for(const tab of ['tryout','latsol','course']){
       st.phase=tab; await W.call('setTab',tab); await tick();
-      const items=[...document.querySelectorAll('[wire\\:click^="selectItem("]')].map(e=>({k:e.getAttribute('wire:click').match(/'(.*)'/)[1],t:e.innerText.replace(/\s+/g,' ').trim().replace(/\s*(Aktif|Nonaktif|Draft|Tidak Aktif)$/,'')})).filter(x=>/^(category|course):/.test(x.k));
+      const items=[...w.document.querySelectorAll('[wire\\:click^="selectItem("]')].map(e=>({k:e.getAttribute('wire:click').match(/'(.*)'/)[1],t:e.innerText.replace(/\s+/g,' ').trim().replace(/\s*(Aktif|Nonaktif|Draft|Tidak Aktif)$/,'')})).filter(x=>/^(category|course):/.test(x.k));
       st.total+=items.length;
       for(const it of items){
         const mid=it.k.split(':')[1]; let seo=null;
@@ -201,13 +201,13 @@ async function runPlan(APPS){
     Object.assign(st,{phase:'done',live:LIVE.length,rows:rows.length,skipDone:done.size,c});
   }catch(e){ st.phase='error'; st.err=String(e&&e.stack||e).slice(0,300); }
 }
-async function execSeo(APP,ONLY){
+async function execSeo(APP,ONLY,w=window){
   const st=S.seo={app:APP,phase:'load',done:0,ok:0,fail:0,total:0,err:[]};
   try{
-    let rows=await all('perubahan3011?select=key,tab,card_id,seo_after,status&app=eq.'+APP+'&status=eq.rencana');
+    let rows=await all('perubahan3011?select=key,tab,card_id,seo_after,status,pesan&app=eq.'+APP+'&status=eq.rencana');
     if(ONLY) rows=rows.filter(r=>ONLY.includes(r.key));
     st.total=rows.length; rows.sort((a,b)=>a.tab.localeCompare(b.tab));
-    const W=comp('content.v2.setting-seo-main'); if(!W) throw new Error('bukan halaman Data SEO');
+    const W=comp('content.v2.setting-seo-main',w); if(!W) throw new Error('bukan halaman Data SEO');
     let curTab='';
     for(const r of rows){
       if(S.stop) { st.phase='stopped'; return; }
@@ -222,21 +222,21 @@ async function execSeo(APP,ONLY){
         let diff=F6.filter(f=>String(got[f]??'')!==String(r.seo_after[f]??''));
         if(diff.length){ await selectItem(W,ik); got=W.__instance.data.seo||{}; diff=F6.filter(f=>String(got[f]??'')!==String(r.seo_after[f]??'')); }
         if(diff.length){ st.fail++; await patch(r.key,{status:'gagal',pesan:'Data SEO tidak tersimpan: '+diff.join(', '),seo_before:before}); }
-        else { st.ok++; await patch(r.key,{status:'seo_ok',seo_before:before}); }
+        else { st.ok++; await patch(r.key,{status:'seo_ok',seo_before:before,pesan:String(r.pesan||'').split(' · ')[0]}); }
       }catch(e){ st.fail++; st.err.push(r.key+': '+String(e.message||e)); await patch(r.key,{status:'gagal',pesan:'Data SEO: '+String(e.message||e)}); }
       st.done++;
     }
     st.phase='done';
   }catch(e){ st.phase='error'; st.err.push(String(e&&e.stack||e).slice(0,300)); }
 }
-async function execKat(APP,KIND,ONLY){
+async function execKat(APP,KIND,ONLY,w=window){
   const st=S.kat={app:APP,kind:KIND,phase:'load',done:0,ok:0,fail:0,total:0,err:[]};
   try{
     const tabs=KIND==='course'?'(course)':'(tryout,latsol)';
     let rows=await all('perubahan3011?select=key,tab,card_id,kat_after,status&app=eq.'+APP+'&status=eq.seo_ok&tab=in.'+tabs);
     if(ONLY) rows=rows.filter(r=>ONLY.includes(r.key));
     st.total=rows.length;
-    const M=comp(KIND==='course'?'course.v2.course-list-main':'tryout.v2.category-list-main'); if(!M) throw new Error('halaman salah');
+    const M=comp(KIND==='course'?'course.v2.course-list-main':'tryout.v2.category-list-main',w); if(!M) throw new Error('halaman salah');
     const open=KIND==='course'?'showForm':'openForm', save=KIND==='course'?'update':'saveForm', obj=KIND==='course'?'table':'catForm';
     for(const r of rows){
       if(S.stop) { st.phase='stopped'; return; }
@@ -260,5 +260,27 @@ async function execKat(APP,KIND,ONLY){
     st.phase='done';
   }catch(e){ st.phase='error'; st.err.push(String(e&&e.stack||e).slice(0,300)); }
 }
-window.TOOL={read,runPlan,execSeo,execKat,state:()=>JSON.stringify({read:S.read,plan:S.plan,seo:S.seo,kat:S.kat&&{...S.kat,err:S.kat.err.slice(-3)}})};
+const PCODE={'toefl-academy':'toefl academy'};
+function frame(url){ return new Promise((res,rej)=>{ const f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:900px;height:600px;opacity:0.02;pointer-events:none;z-index:-1'; f.src=url; let done=false; const t=setTimeout(()=>{ if(!done){ done=true; rej(new Error('iframe timeout '+url)); } },120000); f.onload=async()=>{ for(let i=0;i<120;i++){ if(f.contentWindow&&f.contentWindow.Livewire&&f.contentWindow.Livewire.all().length) break; await new Promise(r=>setTimeout(r,500)); } if(!done){ done=true; clearTimeout(t); res(f); } }; document.body.appendChild(f); }); }
+async function pipeline(APPS,opt={}){
+  const P=S.pipe={apps:APPS,i:0,app:'',step:'',log:[],phase:'run'};
+  try{
+    for(const app of APPS){
+      if(S.stop){ P.phase='stopped'; return; }
+      P.app=app; const code=encodeURIComponent(PCODE[app]||app);
+      let f;
+      if(!opt.skipRead){ P.step='baca'; f=await frame('/content/v2/setting-seo?p='+code); await read(app,f.contentWindow); P.log.push(app+' baca '+(S.read.n||0)+' err '+S.read.err.length); if(S.read.phase!=='done'){ f.remove(); throw new Error('baca gagal '+app+': '+S.read.err.join(';').slice(0,200)); } }
+      P.step='rencana'; await runPlan([app]); P.log.push(app+' rencana '+JSON.stringify(S.plan.c||S.plan.err));
+      if(!f){ f=await frame('/content/v2/setting-seo?p='+code); }
+      P.step='data seo'; await execSeo(app,null,f.contentWindow); P.log.push(app+' seo ok '+S.seo.ok+' gagal '+S.seo.fail); f.remove();
+      if(S.stop){ P.phase='stopped'; return; }
+      P.step='kategori'; f=await frame('/tryout/v2/category?p='+code); await execKat(app,'kategori',null,f.contentWindow); P.log.push(app+' kategori ok '+S.kat.ok+' gagal '+S.kat.fail); f.remove();
+      if(S.stop){ P.phase='stopped'; return; }
+      P.step='course'; f=await frame('/course/v2/courses?p='+code); await execKat(app,'course',null,f.contentWindow); P.log.push(app+' course ok '+S.kat.ok+' gagal '+S.kat.fail); f.remove();
+      P.i++;
+    }
+    P.phase='done';
+  }catch(e){ P.phase='error'; P.log.push(String(e&&e.message||e).slice(0,300)); }
+}
+window.TOOL={read,runPlan,execSeo,execKat,pipeline,state:()=>JSON.stringify({pipe:S.pipe&&{...S.pipe,log:S.pipe.log.slice(-6)},read:S.read&&{...S.read,err:S.read.err.slice(-3)},seo:S.seo&&{...S.seo,err:S.seo.err.slice(-3)},kat:S.kat&&{...S.kat,err:S.kat.err.slice(-3)}})};
 })();
