@@ -209,6 +209,20 @@ ol.steps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:80ch}
   .dgrid{grid-template-columns:1fr}
   .panel{padding:16px}
 }
+/* urgent 30/11 */
+.ucard{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:14px;background:var(--surface)}
+.ucard .uh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ucard .uh b{font-size:15.5px}
+.ucard .uid{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.uapp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.uapp .arr{color:var(--muted);font-weight:800}
+.ugrid td.f{font-weight:800;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;width:130px}
+.ugrid td.chg{background:var(--accent-soft)}
+.ugrid td.na{color:var(--muted);font-style:italic}
+.ugrid td{vertical-align:top;overflow-wrap:anywhere}
+.ugrid table{table-layout:fixed;width:100%;min-width:620px}
+.ugrid th:first-child{width:130px}
+@media (max-width:560px){.uapp{grid-template-columns:1fr}.uapp .arr{display:none}}
 /* perubahan */
 .nbadge{margin-left:auto;font-size:11.5px;font-weight:800;background:#e5484d;color:#fff;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .banner{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border-left:4px solid var(--bad);border-radius:10px;box-shadow:var(--shadow);padding:16px 20px;margin:0 0 22px;text-decoration:none;color:var(--fg)}
@@ -324,6 +338,7 @@ mark{background:color-mix(in srgb,var(--warn) 22%,transparent);color:inherit;bor
       <div class="side-label">Laporan SEO</div>
       <nav class="nav" id="navMain">
         <a href="#platform" data-v="platform" data-label="pilih platform"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Pilih Platform</a>
+        <a href="#urgent" data-v="urgent" data-label="perubahan 30/11 urgent tim produk jadiasn tiu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>Perubahan 30/11<span class="nbadge">6</span></a>
         <a href="#perubahan" data-v="perubahan" data-label="perubahan 19 nov cek ulang sinkron"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v4l3 2"/></svg>Perubahan 19/11<span class="nbadge" id="chgBadge"></span></a>
         <a href="#meeting" data-v="meeting" data-label="catatan meeting 20 nov keputusan ojk tryout sekdin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l4 4v14H4V3h4z"/><path d="M8 11h8M8 15h8M8 7h4"/></svg>Catatan Meeting</a>
         <a href="#rekap" data-v="rekap" data-label="rekap nama 4 tahap revisi 20/11 usulan tinjau academy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Rekap Nama 20/11<span class="nbadge" id="propBadge"></span></a>
@@ -367,6 +382,7 @@ mark{background:color-mix(in srgb,var(--warn) 22%,transparent);color:inherit;bor
 <script type="application/json" id="chg">__CHANGES__</script>
 <script type="application/json" id="prop">__PROPOSALS__</script>
 <script type="application/json" id="meet">__MEETING__</script>
+<script type="application/json" id="urg">__URGENT__</script>
 <script type="application/json" id="rum">__RUMUS__</script>
 <script>
 (function(){
@@ -713,6 +729,30 @@ function vRumus20(){
     ${apps.map(a=>`<div class="panel"><div class="hero" style="margin-bottom:12px">${mono(a,true)}<div class="t"><h2>${esc(a.name)}</h2><div class="chips"><span class="chip">${propOf(a.slug).length} card berubah / perlu keputusan</span><a class="chip" href="#rekap" data-app="${a.slug}">Lihat rekap ${esc(a.name)} →</a></div></div></div>${rumusBox(a.slug)}</div>`).join('')}`;
   view.querySelectorAll('a[data-app]').forEach(x=>x.addEventListener('click',()=>{ let o={}; try{ o=JSON.parse(store.get('rk','{}')); }catch(e){} o.app=x.dataset.app; store.set('rk',JSON.stringify(o)); }));
 }
+function vUrgent(){
+  const U=JSON.parse(document.getElementById('urg').textContent);
+  const JL={ganti:['Ganti isi Data SEO','bad'],rapikan:['Rapikan nama kategori','info'],cek:['Cek ulang','skip']};
+  const F=[['nama','Nama SEO'],['slug','URL slug'],['kw','Keyword'],['mt','Meta title'],['md','Meta description'],['desc','Deskripsi']];
+  const lim={mt:[60,70],md:[130,150]};
+  const card=(it,i)=>{
+    const [jl,jc]=JL[it.jenis];
+    const rows=F.map(([k,lab])=>{const a=it.sebelum[k]||'',b=it.sesudah[k]||'';const same=a===b;const na=/^\(belum tercatat/.test(a);
+      const tag=lim[k]?lenTag(b,lim[k][0],lim[k][1]):'';
+      return `<tr><td class="f">${lab}</td><td class="${na?'na':''}">${esc(a)}</td><td class="${same?'':'chg'} ${k==='nama'?'after':''}">${same?'<span class="hint" style="margin:0">Tetap · </span>':''}${esc(b)}${tag}</td></tr>`}).join('');
+    return `<div class="ucard"><div class="uh"><span class="st ${jc}">${jl}</span><b>${i+1}. ${esc(it.sesudah.nama)}</b><span class="uid">${esc(it.tab)} #${esc(it.id)}</span></div>
+      <div class="uapp"><div class="vs"><span class="lab">Nama di aplikasi sebelumnya</span>${esc(it.app_lama)}</div><span class="arr">→</span><div class="vs"><span class="lab">Nama dari tim produk 30/11</span><b>${esc(it.app_baru)}</b></div></div>
+      <div class="tscroll ugrid"><table><thead><tr><th></th><th>Sebelum (Data SEO 19/11)</th><th>Sesudah (rumus kita)</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${it.redirect?`<p class="hint">Redirect 301: <code>${esc(it.redirect[0])}</code> → <code>${esc(it.redirect[1])}</code></p>`:''}
+      <h3 style="margin:12px 0 4px;font-size:14px">Langkah di Markaz</h3><ol class="steps">${it.aksi.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></div>`;
+  };
+  const n=k=>U.items.filter(x=>x.jenis===k).length;
+  view.innerHTML=`<div class="panel"><div class="hero"><div class="t"><h2>Perubahan urgent dari tim produk · ${esc(U.tanggal)}</h2><div class="chips"><span class="chip">${esc(U.app)}</span><span class="chip">Latsol TIU 2026 + Tryout SKD CPNS 2026</span><span class="chip">Belum dikerjakan di Markaz</span></div></div></div>
+    <p class="lead">Tim produk mengganti beberapa card TIU 2026 di sistem Markaz. Nama di aplikasi memakai format "Soal TIU - …", sedangkan Data SEO tetap mengikuti rumus kita: <b>Soal TIU + Bab + Sub bab + Tahun</b>, tanpa tanda "-" (contoh: <b>Soal TIU Verbal Penalaran Induktif 2026</b>). Deskripsi, meta title, meta description, slug, dan keyword ikut disesuaikan.</p>
+    <div class="cats" style="margin-top:12px"><div class="cat bad" style="cursor:default"><span class="n">${n('ganti')}</span><span class="t">Ganti isi Data SEO</span><span class="d">Materi card berubah, semua kolom SEO ikut diganti</span></div><div class="cat info" style="cursor:default"><span class="n">${n('rapikan')}</span><span class="t">Rapikan nama kategori</span><span class="d">Data SEO sudah sesuai, nama kategori disamakan ke rumus</span></div><div class="cat skip" style="cursor:default"><span class="n">${n('cek')}</span><span class="t">Cek ulang</span><span class="d">Nama sama, pastikan Data SEO tidak kosong</span></div></div>
+    <p class="hint">Kolom "Sebelum" diambil dari tarikan data Markaz 19/11. Saat eksekusi, ID card dan isian sekarang dicek dulu langsung di Markaz. Batas: meta title 60–70 karakter, meta description 130–150 karakter.</p></div>
+   <div class="panel"><h2>Daftar card</h2>${U.items.map(card).join('')}</div>`;
+  REDRAW=null;
+}
 function vMeeting(){
   const r1=REK.filter(p=>p.src==='meeting').length;
   const O=MEET.ojk, E=MEET.ojkEx;
@@ -796,7 +836,8 @@ function setActive(v){
 /* ---------- views ---------- */
 function vPlatform(){
   const f = store.get('pf','semua');
-  view.innerHTML = `<a class="banner" href="#perubahan"><div><b>Cek ulang 19/11: ${NEED_TOT} card perlu ditindaklanjuti</b><div class="count">${CHG_TOT.beda+CHG_TOT.baru_beda} nama di aplikasi berbeda dari Data SEO (${YEAR_TOT} hanya beda tahun) · ${CHG_TOT.kosong_baru+CHG_TOT.kosong_lama} card aktif tanpa Data SEO · ${CHG_TOT.nonaktif} dinonaktifkan</div></div><span class="go">Lihat perubahan →</span></a>
+  view.innerHTML = `<a class="banner" href="#urgent"><div><b>Urgent 30/11: 6 card JadiASN diubah tim produk</b><div class="count">3 card ganti isi Data SEO (Penalaran Induktif, Perbandingan Kuantitatif, Soal Cerita) · 2 rapikan nama kategori · 1 cek ulang Tryout SKD CPNS 2026</div></div><span class="go">Lihat perubahan →</span></a>
+    <a class="banner" href="#perubahan"><div><b>Cek ulang 19/11: ${NEED_TOT} card perlu ditindaklanjuti</b><div class="count">${CHG_TOT.beda+CHG_TOT.baru_beda} nama di aplikasi berbeda dari Data SEO (${YEAR_TOT} hanya beda tahun) · ${CHG_TOT.kosong_baru+CHG_TOT.kosong_lama} card aktif tanpa Data SEO · ${CHG_TOT.nonaktif} dinonaktifkan</div></div><span class="go">Lihat perubahan →</span></a>
     <a class="banner info" href="#rekap"><div><b>Revisi 20/11/2026: ${REVIEWABLE.length} card dengan saran nama baru menunggu tinjauan tim Academy</b><div class="count">Rekap 4 tahap per card: awal → perubahan pertama → revisi → saran revisi terbaru</div></div><span class="go">Buka rekap →</span></a>
     <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="pq" type="search" placeholder="Search platform..." aria-label="Cari platform"></div>
     <div class="seg" role="group" aria-label="Saring platform">${[['semua','Semua'],['done','Sudah dilaporkan'],['none','Belum ada laporan']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div>
@@ -948,12 +989,12 @@ function vApp(a){
 }
 
 /* ---------- router ---------- */
-const TITLES={platform:'Pilih Platform',perubahan:'Perubahan 19/11',meeting:'Catatan Meeting 20 Nov',rekap:'Rekap Nama 20/11/2026',rumus20:'Rumus Revisi 20/11/2026',usulan:'Rekap Nama 20/11/2026',ringkasan:'Ringkasan',rumus:'Rumus SEO',cek:'Cek Isian',kendala:'Kendala & Tindak Lanjut'};
+const TITLES={platform:'Pilih Platform',urgent:'Perubahan 30/11',perubahan:'Perubahan 19/11',meeting:'Catatan Meeting 20 Nov',rekap:'Rekap Nama 20/11/2026',rumus20:'Rumus Revisi 20/11/2026',usulan:'Rekap Nama 20/11/2026',ringkasan:'Ringkasan',rumus:'Rumus SEO',cek:'Cek Isian',kendala:'Kendala & Tindak Lanjut'};
 function route(){
   let v=(location.hash||'#platform').slice(1); if(!TITLES[v]&&!v.startsWith('app-')) v='platform';
   setActive(v); REDRAW=null;
   if(v.startsWith('app-')){ const a=BY[v.slice(4)]; $('#title').textContent=a?a.name:'Pilih Platform'; $('#crumb').innerHTML=`<a href="#platform">Pilih Platform</a><span>/</span><span>Tier ${a?a.tier:''}</span>`; vApp(a); }
-  else { $('#title').textContent=TITLES[v]; $('#crumb').innerHTML=v==='platform'?'<span>Markaz SEO</span>':'<a href="#platform">Pilih Platform</a>'; ({platform:vPlatform,perubahan:vPerubahan,meeting:vMeeting,rekap:vRekap,rumus20:vRumus20,usulan:vRekap,ringkasan:vRingkasan,rumus:vRumus,cek:vCek,kendala:vKendala})[v](); }
+  else { $('#title').textContent=TITLES[v]; $('#crumb').innerHTML=v==='platform'?'<span>Markaz SEO</span>':'<a href="#platform">Pilih Platform</a>'; ({platform:vPlatform,urgent:vUrgent,perubahan:vPerubahan,meeting:vMeeting,rekap:vRekap,rumus20:vRumus20,usulan:vRekap,ringkasan:vRingkasan,rumus:vRumus,cek:vCek,kendala:vKendala})[v](); }
   document.body.classList.remove('nav-open');
   window.scrollTo(0,0);
 }

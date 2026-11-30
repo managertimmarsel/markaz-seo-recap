@@ -14,7 +14,8 @@ let body = rd('template.html')
   .replace('__CHANGES__', () => js('data/changes.json'))
   .replace('__PROPOSALS__', () => js('data/rekap.json'))
   .replace('__RUMUS__', () => js('data/rumus20.json'))
-  .replace('__MEETING__', () => js('data/meeting_stats.json'));
+  .replace('__MEETING__', () => js('data/meeting_stats.json'))
+  .replace('__URGENT__', () => js('data/urgent3011.json'));
 
 // <title> dan ikon ditaruh di <head> agar browser menampilkan logo di tab.
 body = body.replace(/<title>[^<]*<\/title>\s*/, '').replace(/<link rel="(?:icon|apple-touch-icon)"[^>]*>\s*/g, '');

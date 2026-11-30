@@ -1,0 +1,213 @@
+{
+ "tanggal": "30/11/2026",
+ "app": "JadiASN",
+ "sumber": "Perubahan urgent dari tim produk di sistem Markaz",
+ "items": [
+  {
+   "tab": "Latsol",
+   "id": "7",
+   "jenis": "ganti",
+   "app_lama": "TIU - Verbal Analogi 2026",
+   "app_baru": "Soal TIU - Verbal Penalaran Induktif 2026",
+   "sebelum": {
+    "nama": "Soal TIU Verbal Analogi 2026",
+    "slug": "/soal-tiu-verbal-analogi-2026",
+    "kw": "Soal TIU Verbal Analogi",
+    "mt": "Kumpulan Latihan Soal TIU Verbal Analogi 2026 CPNS dan Pembahasan",
+    "md": "Latih pemahaman hubungan kata lewat soal TIU Verbal Analogi 2026. Pelajari pembahasannya dan evaluasi jawabanmu untuk persiapan CPNS.",
+    "desc": "Latih pemahaman hubungan kata melalui soal TIU Verbal Analogi 2026. Pelajari pembahasannya untuk menemukan pola hubungan dan pasangan kata yang sepadan."
+   },
+   "sesudah": {
+    "nama": "Soal TIU Verbal Penalaran Induktif 2026",
+    "slug": "/soal-tiu-verbal-penalaran-induktif-2026",
+    "kw": "Soal TIU Verbal Penalaran Induktif",
+    "mt": "Latihan Soal TIU Verbal Penalaran Induktif 2026 CPNS dan Pembahasan",
+    "md": "Latih penalaran induktif lewat soal TIU Verbal Penalaran Induktif 2026. Pelajari pembahasannya dan evaluasi jawabanmu untuk persiapan CPNS.",
+    "desc": "Latih kemampuan menarik kesimpulan dari pola dan contoh khusus melalui soal TIU Verbal Penalaran Induktif 2026. Pelajari pembahasannya untuk persiapan SKD CPNS."
+   },
+   "redirect": [
+    "/soal-tiu-verbal-analogi-2026",
+    "/soal-tiu-verbal-penalaran-induktif-2026"
+   ],
+   "aksi": [
+    "Isi ulang semua kolom Data SEO (nama, slug, keyword, meta title, meta description, deskripsi).",
+    "Mirror Nama dan Deskripsi ke Tryout > Data Kategori.",
+    "Redirect 301 dari slug lama ke slug baru."
+   ],
+   "len": {
+    "mt": 67,
+    "md": 139
+   }
+  },
+  {
+   "tab": "Latsol",
+   "id": "209",
+   "jenis": "ganti",
+   "app_lama": "Soal TIU Numerik Kecukupan Data 2026",
+   "app_baru": "Soal TIU - Numerik Perbandingan Kuantitatif 2026",
+   "sebelum": {
+    "nama": "Soal TIU Numerik Kecukupan Data 2026",
+    "slug": "/soal-tiu-numerik-kecukupan-data-2026",
+    "kw": "Soal TIU Numerik Kecukupan Data",
+    "mt": "(belum tercatat di laporan, cek saat eksekusi)",
+    "md": "(belum tercatat di laporan, cek saat eksekusi)",
+    "desc": "(belum tercatat di laporan, cek saat eksekusi)"
+   },
+   "sesudah": {
+    "nama": "Soal TIU Numerik Perbandingan Kuantitatif 2026",
+    "slug": "/soal-tiu-numerik-perbandingan-kuantitatif-2026",
+    "kw": "Soal TIU Numerik Perbandingan Kuantitatif",
+    "mt": "Soal TIU Numerik Perbandingan Kuantitatif 2026 dan Pembahasan CPNS",
+    "md": "Kerjakan soal TIU Numerik Perbandingan Kuantitatif 2026 dengan pembahasan untuk persiapan CPNS. Pahami pola soal dan evaluasi hasil latihanmu.",
+    "desc": "Latih perbandingan kuantitatif melalui soal TIU Numerik Perbandingan Kuantitatif 2026. Pelajari pembahasannya untuk membandingkan dua kuantitas berdasarkan informasi yang tersedia."
+   },
+   "redirect": [
+    "/soal-tiu-numerik-kecukupan-data-2026",
+    "/soal-tiu-numerik-perbandingan-kuantitatif-2026"
+   ],
+   "aksi": [
+    "Pakai lagi Data SEO card lama #13 (Perbandingan Kuantitatif 2026, nonaktif sejak 19/11), termasuk slug-nya, supaya URL yang sudah terindeks tetap jalan.",
+    "Kalau Markaz menolak slug karena masih menempel di card #13, kosongkan dulu slug di card #13.",
+    "Mirror Nama dan Deskripsi ke Tryout > Data Kategori.",
+    "Redirect 301 dari slug Kecukupan Data ke slug Perbandingan Kuantitatif."
+   ],
+   "len": {
+    "mt": 66,
+    "md": 142
+   }
+  },
+  {
+   "tab": "Latsol",
+   "id": "208",
+   "jenis": "ganti",
+   "app_lama": "Soal TIU Numerik Analisis Tabel 2026",
+   "app_baru": "Soal TIU - Numerik Soal Cerita 2026",
+   "sebelum": {
+    "nama": "Soal TIU Numerik Analisis Tabel 2026",
+    "slug": "/soal-tiu-numerik-analisis-tabel-2026",
+    "kw": "Soal TIU Numerik Analisis Tabel",
+    "mt": "(belum tercatat di laporan, cek saat eksekusi)",
+    "md": "(belum tercatat di laporan, cek saat eksekusi)",
+    "desc": "(belum tercatat di laporan, cek saat eksekusi)"
+   },
+   "sesudah": {
+    "nama": "Soal TIU Numerik Soal Cerita 2026",
+    "slug": "/soal-tiu-numerik-soal-cerita-2026",
+    "kw": "Soal TIU Numerik Soal Cerita",
+    "mt": "Kumpulan Latihan Soal TIU Numerik Soal Cerita 2026 CPNS dan Pembahasan",
+    "md": "Latih penalaran soal cerita lewat soal TIU Numerik Soal Cerita 2026. Pelajari pembahasannya dan evaluasi jawabanmu untuk persiapan CPNS.",
+    "desc": "Latih penalaran soal cerita melalui soal TIU Numerik Soal Cerita 2026. Pelajari pembahasannya untuk mengubah informasi dalam cerita menjadi perhitungan."
+   },
+   "redirect": [
+    "/soal-tiu-numerik-analisis-tabel-2026",
+    "/soal-tiu-numerik-soal-cerita-2026"
+   ],
+   "aksi": [
+    "Pakai lagi Data SEO card lama #12 (Soal Cerita 2026, nonaktif sejak 19/11), termasuk slug-nya.",
+    "Kalau Markaz menolak slug karena masih menempel di card #12, kosongkan dulu slug di card #12.",
+    "Mirror Nama dan Deskripsi ke Tryout > Data Kategori.",
+    "Redirect 301 dari slug Analisis Tabel ke slug Soal Cerita."
+   ],
+   "len": {
+    "mt": 70,
+    "md": 136
+   }
+  },
+  {
+   "tab": "Latsol",
+   "id": "9",
+   "jenis": "rapikan",
+   "app_lama": "TIU - Verbal Analitis 2026",
+   "app_baru": "Soal TIU - Verbal Analitis 2026",
+   "sebelum": {
+    "nama": "Soal TIU Verbal Analitis 2026",
+    "slug": "/soal-tiu-verbal-analitis-2026",
+    "kw": "Soal TIU Verbal Analitis",
+    "mt": "Kumpulan Latihan Soal TIU Verbal Analitis 2026 CPNS dan Pembahasan",
+    "md": "Latihan soal TIU Verbal Analitis 2026 untuk mengasah penalaran analitis. Pelajari pembahasan dan evaluasi jawabanmu sebelum tes CPNS.",
+    "desc": "Latih penalaran analitis melalui soal TIU Verbal Analitis 2026. Pelajari pembahasannya untuk mengolah informasi dan menentukan urutan secara logis."
+   },
+   "sesudah": {
+    "nama": "Soal TIU Verbal Analitis 2026",
+    "slug": "/soal-tiu-verbal-analitis-2026",
+    "kw": "Soal TIU Verbal Analitis",
+    "mt": "Kumpulan Latihan Soal TIU Verbal Analitis 2026 CPNS dan Pembahasan",
+    "md": "Latihan soal TIU Verbal Analitis 2026 untuk mengasah penalaran analitis. Pelajari pembahasan dan evaluasi jawabanmu sebelum tes CPNS.",
+    "desc": "Latih penalaran analitis melalui soal TIU Verbal Analitis 2026. Pelajari pembahasannya untuk mengolah informasi dan menentukan urutan secara logis."
+   },
+   "redirect": null,
+   "aksi": [
+    "Data SEO sudah sesuai rumus, tidak diubah.",
+    "Nama di Data Kategori dirapikan ke rumus (tanpa tanda \"-\")."
+   ],
+   "len": {
+    "mt": 66,
+    "md": 133
+   }
+  },
+  {
+   "tab": "Latsol",
+   "id": "11",
+   "jenis": "rapikan",
+   "app_lama": "TIU - Numerik Deret Angka 2026",
+   "app_baru": "Soal TIU - Numerik Deret Angka 2026",
+   "sebelum": {
+    "nama": "Soal TIU Numerik Deret Angka 2026",
+    "slug": "/soal-tiu-numerik-deret-angka-2026",
+    "kw": "Soal TIU Numerik Deret Angka",
+    "mt": "Kumpulan Latihan Soal TIU Numerik Deret Angka 2026 CPNS dan Pembahasan",
+    "md": "Latih pemahaman deret angka lewat soal TIU Numerik Deret Angka 2026. Pelajari pembahasannya dan evaluasi jawabanmu untuk persiapan CPNS.",
+    "desc": "Latih pemahaman deret angka melalui soal TIU Numerik Deret Angka 2026. Pelajari pembahasannya untuk mengenali pola bilangan dan menentukan angka berikutnya."
+   },
+   "sesudah": {
+    "nama": "Soal TIU Numerik Deret Angka 2026",
+    "slug": "/soal-tiu-numerik-deret-angka-2026",
+    "kw": "Soal TIU Numerik Deret Angka",
+    "mt": "Kumpulan Latihan Soal TIU Numerik Deret Angka 2026 CPNS dan Pembahasan",
+    "md": "Latih pemahaman deret angka lewat soal TIU Numerik Deret Angka 2026. Pelajari pembahasannya dan evaluasi jawabanmu untuk persiapan CPNS.",
+    "desc": "Latih pemahaman deret angka melalui soal TIU Numerik Deret Angka 2026. Pelajari pembahasannya untuk mengenali pola bilangan dan menentukan angka berikutnya."
+   },
+   "redirect": null,
+   "aksi": [
+    "Data SEO sudah sesuai rumus, tidak diubah.",
+    "Nama di Data Kategori dirapikan ke rumus (tanpa tanda \"-\")."
+   ],
+   "len": {
+    "mt": 70,
+    "md": 136
+   }
+  },
+  {
+   "tab": "Tryout",
+   "id": "3",
+   "jenis": "cek",
+   "app_lama": "Tryout SKD CPNS 2026",
+   "app_baru": "Tryout SKD CPNS 2026",
+   "sebelum": {
+    "nama": "Tryout SKD CPNS 2026",
+    "slug": "/tryout-skd-cpns-2026",
+    "kw": "Tryout SKD CPNS 2026",
+    "mt": "Tryout SKD CPNS 2026 Online: Simulasi TWK, TIU, TKP dan Pembahasan",
+    "md": "Latihan tryout SKD CPNS 2026 dengan simulasi TWK, TIU, dan TKP. Kerjakan secara online, lihat skormu, dan pelajari pembahasan tiap soalnya.",
+    "desc": "Kerjakan tryout SKD CPNS 2026 yang mencakup TWK, TIU, dan TKP. Gunakan skornya untuk mengukur kesiapanmu menghadapi seleksi CPNS."
+   },
+   "sesudah": {
+    "nama": "Tryout SKD CPNS 2026",
+    "slug": "/tryout-skd-cpns-2026",
+    "kw": "Tryout SKD CPNS 2026",
+    "mt": "Tryout SKD CPNS 2026 Online: Simulasi TWK, TIU, TKP dan Pembahasan",
+    "md": "Latihan tryout SKD CPNS 2026 dengan simulasi TWK, TIU, dan TKP. Kerjakan secara online, lihat skormu, dan pelajari pembahasan tiap soalnya.",
+    "desc": "Kerjakan tryout SKD CPNS 2026 yang mencakup TWK, TIU, dan TKP. Gunakan skornya untuk mengukur kesiapanmu menghadapi seleksi CPNS."
+   },
+   "redirect": null,
+   "aksi": [
+    "Nama sudah sesuai rumus JadiASN (Tryout SKD), Data SEO tetap.",
+    "Cek ulang di Markaz: kalau card ini dibuat ulang oleh tim produk dan Data SEO-nya kosong, isi pakai data di kolom Sesudah."
+   ],
+   "len": {
+    "mt": 66,
+    "md": 139
+   }
+  }
+ ]
+}
