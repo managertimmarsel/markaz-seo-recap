@@ -129,6 +129,7 @@ function plan(REK,REV,FB,LIVE){
     if(f.d==='tetap'){ out.push({...row,nama_final:L.label,status:'lewat',pesan:f.note+'. Nama tetap.',seo_after:null,kat_after:null}); continue; }
     if(!urgName && norm(p.base)!==nl && norm(f.name)!==nl){ out.push({...row,status:'lewat',pesan:`Nama di aplikasi sudah berubah setelah 19/11 (dulu "${p.base}"). Perlu dicek sebelum diubah.`,seo_after:null,kat_after:null}); continue; }
     const F=f.name;
+    if(!(L.seo&&L.seo._skip) && !S0 && nl===norm(F) && ['belum','sesuai'].includes(f.d)){ out.push({...row,status:'lewat',pesan:'Data SEO masih kosong dan belum ada usulan nama sesuai rumus. Tidak diubah.',seo_after:null,kat_after:null}); continue; }
     if(((L.seo&&L.seo._skip)||norm(S0)===norm(F)) && nl===norm(F) && !(urgName&&URGSEO[F])){ out.push({...row,status:'sesuai',pesan:'Nama aplikasi dan Data SEO sudah sesuai nama final.',seo_after:L.seo,kat_after:{name:L.label}}); continue; }
     let b;
     if(urgName&&URGSEO[F]) b={seo:URGSEO[F],src:{mt:'30/11',md:'30/11',ds:'30/11'}};
@@ -150,7 +151,7 @@ return {plan,final30,buildSeo,slugify,len};
 (function(){
 const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpwbWd4anZ4c2xodnVmbXNncGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNTQ5MTIsImV4cCI6MjExMDczMDkxMn0.fH9uR6NI8JIfRKPOw_APwY_G2Q9Y-7pDPWpuWG2x5qk';
 const SB='https://zpmgxjvxslhvufmsgpav.supabase.co/rest/v1/';
-const H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'};
+const H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json','x-run':'v2'};
 const REKURL='https://markaz-seo-recap.vercel.app/data/rekap.json';
 const norm=s=>String(s||'').toLowerCase().replace(/\s+-\s+/g,' ').replace(/\s+/g,' ').trim();
 const tick=()=>Promise.resolve();
@@ -259,6 +260,24 @@ async function execKat(APP,KIND,ONLY,w=window){
     st.phase='done';
   }catch(e){ st.phase='error'; st.err.push(String(e&&e.stack||e).slice(0,300)); }
 }
+async function restore(APP,KEYS,w=window){
+  const st=S.rest={app:APP,ok:0,fail:0,err:[]};
+  const rows=(await all('perubahan3011?select=key,tab,card_id,seo_before&app=eq.'+APP)).filter(r=>KEYS.includes(r.key));
+  const W=comp('content.v2.setting-seo-main',w); if(!W) throw new Error('bukan halaman Data SEO');
+  let curTab='';
+  for(const r of rows){
+    const ik=(r.tab==='course'?'course:':'category:')+r.card_id;
+    try{
+      if(curTab!==r.tab){ await W.call('setTab',r.tab); await tick(); curTab=r.tab; }
+      if(!await selectItem(W,ik)) throw new Error('card tidak bisa dipilih');
+      const b=r.seo_before||{};
+      for(const f of F6){ W.set('seo.'+f, (b._skip?null:b[f])??'', true); }
+      await W.call('save'); await tick();
+      const got=W.__instance.data.seo||{}; const bad=F6.filter(f=>String(got[f]??'')!==String((b[f])??''));
+      if(bad.length){ st.fail++; st.err.push(r.key+':'+bad.join(',')); } else st.ok++;
+    }catch(e){ st.fail++; st.err.push(r.key+': '+String(e.message||e)); }
+  }
+}
 async function verify(APP,w){
   const st=S.ver={app:APP,ok:0,bad:0};
   const W=comp('content.v2.setting-seo-main',w); if(!W) throw new Error('verifikasi: bukan halaman Data SEO');
@@ -292,5 +311,5 @@ async function pipeline(APPS,opt={}){
     P.phase='done';
   }catch(e){ P.phase='error'; P.log.push(String(e&&e.message||e).slice(0,300)); }
 }
-window.TOOL={read,runPlan,execSeo,execKat,pipeline,state:()=>JSON.stringify({pipe:S.pipe&&{...S.pipe,log:S.pipe.log.slice(-6)},read:S.read&&{...S.read,err:S.read.err.slice(-3)},seo:S.seo&&{...S.seo,err:S.seo.err.slice(-3)},kat:S.kat&&{...S.kat,err:S.kat.err.slice(-3)}})};
+window.TOOL={read,runPlan,execSeo,execKat,pipeline,restore,frame,verify,state:()=>JSON.stringify({pipe:S.pipe&&{...S.pipe,log:S.pipe.log.slice(-6)},read:S.read&&{...S.read,err:S.read.err.slice(-3)},rest:S.rest,ver:S.ver,seo:S.seo&&{...S.seo,err:S.seo.err.slice(-3)},kat:S.kat&&{...S.kat,err:S.kat.err.slice(-3)}})};
 })();
