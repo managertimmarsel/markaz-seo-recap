@@ -216,7 +216,7 @@ async function execSeo(APP,ONLY){
         if(curTab!==r.tab){ await W.call('setTab',r.tab); await tick(); curTab=r.tab; }
         if(!await selectItem(W,ik)) throw new Error('card tidak bisa dipilih');
         const before=JSON.parse(JSON.stringify(W.__instance.data.seo||{}));
-        for(const f of F6){ const el=document.querySelector(`[wire\\:model\\.defer="seo.${f}"]`); if(!el) throw new Error('input '+f+' tidak ada'); el.value=r.seo_after[f]??''; el.dispatchEvent(new Event('input',{bubbles:true})); }
+        for(const f of F6){ W.set('seo.'+f, r.seo_after[f]??'', true); }
         await W.call('save'); await tick();
         let got=W.__instance.data.seo||{};
         let diff=F6.filter(f=>String(got[f]??'')!==String(r.seo_after[f]??''));
@@ -247,7 +247,7 @@ async function execKat(APP,KIND,ONLY){
         if(String(M.__instance.data.editId)!==String(id)){ await M.call(open,id); await tick(); if(String(M.__instance.data.editId)!==String(id)) throw new Error('form tidak terbuka'); }
         const cur=M.__instance.data[obj]||{}; const before={name:cur.name,description:cur.description};
         const want={name:r.kat_after.name,description:r.kat_after.description};
-        for(const f of ['name','description']){ const el=document.querySelector(`[wire\\:model\\.defer="${obj}.${f}"]`); if(!el) throw new Error('input '+f+' tidak ada'); el.value=want[f]; el.dispatchEvent(new Event('input',{bubbles:true})); }
+        for(const f of ['name','description']){ M.set(obj+'.'+f, want[f], true); }
         await M.call(save); await tick();
         await M.call(open,id); await tick();
         const got=M.__instance.data[obj]||{};
