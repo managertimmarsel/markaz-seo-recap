@@ -276,6 +276,7 @@ async function pipeline(APPS,opt={}){
       if(S.stop){ P.phase='stopped'; return; }
       P.app=app; const code=encodeURIComponent(PCODE[app]||app);
       let f;
+      try{
       if(!opt.skipRead){ P.step='baca'; f=await frame('/content/v2/setting-seo?p='+code); await read(app,f.contentWindow); P.log.push(app+' baca '+(S.read.n||0)+' err '+S.read.err.length); if(S.read.phase!=='done'){ f.remove(); throw new Error('baca gagal '+app+': '+S.read.err.join(';').slice(0,200)); } }
       P.step='rencana'; await runPlan([app]); P.log.push(app+' rencana '+JSON.stringify(S.plan.c||S.plan.err));
       if(!f){ f=await frame('/content/v2/setting-seo?p='+code); }
@@ -285,6 +286,7 @@ async function pipeline(APPS,opt={}){
       if(S.stop){ P.phase='stopped'; return; }
       P.step='course'; f=await frame('/course/v2/courses?p='+code); await execKat(app,'course',null,f.contentWindow); P.log.push(app+' course ok '+S.kat.ok+' gagal '+S.kat.fail); f.remove();
       P.step='cek akhir'; f=await frame('/content/v2/setting-seo?p='+code); await verify(app,f.contentWindow); P.log.push(app+' cek ok '+S.ver.ok+' beda '+S.ver.bad); f.remove();
+      }catch(e){ P.log.push(app+' ERROR '+String(e&&e.message||e).slice(0,200)); try{ document.querySelectorAll('iframe').forEach(x=>x.remove()); }catch(_){} }
       P.i++;
     }
     P.phase='done';
