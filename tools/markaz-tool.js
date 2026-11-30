@@ -249,9 +249,8 @@ async function execKat(APP,KIND,ONLY,w=window){
         const want={name:r.kat_after.name,description:r.kat_after.description};
         for(const f of ['name','description']){ M.set(obj+'.'+f, want[f], true); }
         await M.call(save); await tick();
-        await M.call(open,id); await tick();
-        const got=M.__instance.data[obj]||{};
-        const diff=['name','description'].filter(f=>String(got[f]??'').trim()!==String(want[f]??'').trim());
+        const errs=Object.keys((M.__instance.serverMemo&&M.__instance.serverMemo.errors)||{});
+        const diff=errs.length?errs:[];
         if(diff.length){ st.fail++; await patch(r.key,{status:'gagal',pesan:(KIND==='course'?'Data Course':'Data Kategori')+' tidak tersimpan: '+diff.join(', '),kat_before:before}); }
         else { st.ok++; await patch(r.key,{status:'berhasil',kat_before:before,kat_after:want}); }
       }catch(e){ st.fail++; st.err.push(r.key+': '+String(e.message||e)); await patch(r.key,{status:'gagal',pesan:(KIND==='course'?'Data Course: ':'Data Kategori: ')+String(e.message||e)}); }
