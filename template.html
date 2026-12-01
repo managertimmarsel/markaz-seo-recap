@@ -655,11 +655,7 @@ function p30Row(r){
   const fin = changed?`<div class="sv s5v">${diffMark(r.nama_final,r.nama_before)}</div>`:`<div class="sv">${esc(r.nama_final||r.nama_before)}</div>${r.status==='lewat'||r.status==='sesuai'?'<div class="count">Tidak diubah</div>':''}`;
   const slug = sa.seo_path_url&&sa.seo_path_url!==sb.seo_path_url ? `<div class="meta4"><span class="slug">${esc(sa.seo_path_url)}</span>${sb.seo_path_url?`<span class="count">dulu ${esc(sb.seo_path_url)}</span>`:''}</div>`:'';
   const detail = r.seo_after ? `<button class="linkbtn p30d">${det?'Tutup isian SEO':'Lihat isian SEO'}</button>`:'';
-  const dis=!DBX?'disabled':'';
-  const fbc = open ? `<div class="fbed"><label class="count">Nama usulan (opsional)</label><input class="p30n" value="${esc(P30DRAFT[r.key]?.nama??fb.nama??'')}" placeholder="Tulis nama lain bila perlu" ${dis}><textarea class="p30c" placeholder="Catatan tim Academy" aria-label="Catatan tim Academy" ${dis}>${esc(P30DRAFT[r.key]?.catatan??fb.catatan??'')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="btn p30s" ${dis}>Simpan</button><button class="btn ghost p30x">Batal</button></div></div>`
-    : `<div class="rv" role="group" aria-label="Perlu revisi?"><button class="rvb revisi p30k" data-k="revisi" aria-pressed="${fb.k==='revisi'}" ${dis}>Revisi</button><button class="rvb setuju p30k" data-k="tidak" aria-pressed="${fb.k==='tidak'}" ${dis}>Tidak</button></div>
-      ${fb.at?`<div class="count" style="margin-top:6px">${fb.by?esc(fb.by)+' · ':''}${esc(fmtAt(fb.at))}</div>`:''}${fb.nama?`<div class="rnote"><b>Usulan:</b> ${esc(fb.nama)}</div>`:''}${fb.catatan?`<div class="rnote">${esc(fb.catatan)}</div>`:''}
-      <button class="linkbtn p30o">${fb.catatan||fb.nama?'Ubah feedback':'Tambah feedback'}</button>`;
+  const fbc = fb30Cell(r.key);
   const detRow = det&&r.seo_after ? `<tr class="detail"><td colspan="5"><div class="tscroll"><table class="p30det"><thead><tr><th>Kolom</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>${Object.keys(SEOLAB).map(k=>{ const b=sb[k]??'', s=sa[k]??''; return `<tr><td class="f">${SEOLAB[k]}</td><td>${b?esc(b):'<span class="count">(kosong)</span>'}</td><td class="${b!==s?'chg':''}">${esc(s)}${k==='seo_title'||k==='seo_meta_description'?` <span class="count">${[...String(s)].length} kar.</span>`:''}</td></tr>`; }).join('')}
       <tr><td class="f">Nama di aplikasi</td><td>${esc((r.kat_before&&r.kat_before.name)||r.nama_before)}</td><td class="${(r.kat_after&&r.kat_after.name)!==r.nama_before?'chg':''}">${esc((r.kat_after&&r.kat_after.name)||'')}</td></tr></tbody></table></div></td></tr>`:'';
   return `<tr data-key="${esc(r.key)}" class="prow p30-${r.status}"><td class="cardc"><a href="#app-${r.app}" class="after" style="text-decoration:none">${LOGOS[r.app]?`<img class="lg" src="${LOGOS[r.app]}" alt="">`:''}${esc(a?a.name:r.app)}</a><div><span class="tab-pill">${esc(r.tab)}</span> <span class="count">#${esc(r.card_id)}</span></div></td>
@@ -667,6 +663,25 @@ function p30Row(r){
     <td class="step s5">${fin}${slug}${detail}</td>
     <td><span class="st ${st.c}">${esc(st.t)}</span>${r.pesan&&r.status!=='berhasil'?`<div class="dn">${esc(String(r.pesan).split(' · ')[0])}</div>`:''}<div class="dn">${esc(PD[r.dasar]||'')}</div></td>
     <td class="seoc">${fbc}</td></tr>${detRow}`;
+}
+function fb30Cell(key){
+  const fb=FB30[key]||{}, open=P30OPEN.has(key), r={key};
+  const dis=!DBX?'disabled':'';
+  const fbc = open ? `<div class="fbed"><label class="count">Nama usulan (opsional)</label><input class="p30n" value="${esc(P30DRAFT[r.key]?.nama??fb.nama??'')}" placeholder="Tulis nama lain bila perlu" ${dis}><textarea class="p30c" placeholder="Catatan tim Academy" aria-label="Catatan tim Academy" ${dis}>${esc(P30DRAFT[r.key]?.catatan??fb.catatan??'')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="btn p30s" ${dis}>Simpan</button><button class="btn ghost p30x">Batal</button></div></div>`
+    : `<div class="rv" role="group" aria-label="Perlu revisi?"><button class="rvb revisi p30k" data-k="revisi" aria-pressed="${fb.k==='revisi'}" ${dis}>Revisi</button><button class="rvb setuju p30k" data-k="tidak" aria-pressed="${fb.k==='tidak'}" ${dis}>Tidak</button></div>
+      ${fb.at?`<div class="count" style="margin-top:6px">${fb.by?esc(fb.by)+' · ':''}${esc(fmtAt(fb.at))}</div>`:''}${fb.nama?`<div class="rnote"><b>Usulan:</b> ${esc(fb.nama)}</div>`:''}${fb.catatan?`<div class="rnote">${esc(fb.catatan)}</div>`:''}
+      <button class="linkbtn p30o">${fb.catatan||fb.nama?'Ubah feedback':'Tambah feedback'}</button>`;
+  return fbc;
+}
+function fb30Bind(tb,draw){
+  tb.addEventListener('input',e=>{ const tr=e.target.closest('tr[data-key]'); if(!tr||!tr.querySelector('.p30c')) return; P30DRAFT[tr.dataset.key]={nama:tr.querySelector('.p30n')?.value??'',catatan:tr.querySelector('.p30c')?.value??''}; });
+  tb.addEventListener('click',async e=>{
+    const tr=e.target.closest('tr[data-key]'); if(!tr) return; const key=tr.dataset.key;
+    const kb=e.target.closest('.p30k'); if(kb){ const k=kb.dataset.k; const cur=FB30[key]?.k; const ok=await saveFb30(key,{k:cur===k?'':k}); if(ok!==false&&k==='revisi'&&cur!=='revisi'){ P30OPEN.add(key); } draw(); return; }
+    if(e.target.closest('.p30o')){ P30OPEN.add(key); draw(); const ta=tb.querySelector(`tr[data-key="${CSS.escape(key)}"] .p30c`); if(ta) ta.focus(); return; }
+    if(e.target.closest('.p30x')){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); return; }
+    if(e.target.closest('.p30s')){ const d=P30DRAFT[key]||{}; const nama=(d.nama??tr.querySelector('.p30n').value).trim(), cat=(d.catatan??tr.querySelector('.p30c').value).trim(); const ok=await saveFb30(key,{nama,catatan:cat}); if(ok!==false){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); } }
+  });
 }
 let P30F={app:'',st:'ubah',fb:'',q:'',limit:60};
 function vPerubahan3011(){
@@ -707,15 +722,8 @@ function vPerubahan3011(){
   $('#p30st').addEventListener('change',e=>{ P30F.st=e.target.value; P30F.limit=60; draw(); });
   $('#p30fb').addEventListener('change',e=>{ P30F.fb=e.target.value; P30F.limit=60; draw(); });
   $('#p30more').addEventListener('click',()=>{ P30F.limit+=100; draw(); });
-  $('#p30t').addEventListener('input',e=>{ const tr=e.target.closest('tr[data-key]'); if(!tr) return; P30DRAFT[tr.dataset.key]={nama:tr.querySelector('.p30n')?.value??'',catatan:tr.querySelector('.p30c')?.value??''}; });
-  $('#p30t').addEventListener('click',async e=>{
-    const tr=e.target.closest('tr[data-key]'); if(!tr) return; const key=tr.dataset.key;
-    const kb=e.target.closest('.p30k'); if(kb){ const k=kb.dataset.k; const cur=FB30[key]?.k; const ok=await saveFb30(key,{k:cur===k?'':k}); if(ok!==false&&k==='revisi'&&cur!=='revisi'){ P30OPEN.add(key); draw(); } return; }
-    if(e.target.closest('.p30d')){ P30DET.has(key)?P30DET.delete(key):P30DET.add(key); draw(); return; }
-    if(e.target.closest('.p30o')){ P30OPEN.add(key); draw(); const ta=$('#p30t').querySelector(`tr[data-key="${CSS.escape(key)}"] .p30c`); if(ta) ta.focus(); return; }
-    if(e.target.closest('.p30x')){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); return; }
-    if(e.target.closest('.p30s')){ const d=P30DRAFT[key]||{}; const nama=(d.nama??tr.querySelector('.p30n').value).trim(), cat=(d.catatan??tr.querySelector('.p30c').value).trim(); const ok=await saveFb30(key,{nama,catatan:cat}); if(ok!==false){ P30OPEN.delete(key); delete P30DRAFT[key]; draw(); } }
-  });
+  fb30Bind($('#p30t'),()=>draw());
+  $('#p30t').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-key]'); if(!tr) return; if(e.target.closest('.p30d')){ const key=tr.dataset.key; P30DET.has(key)?P30DET.delete(key):P30DET.add(key); draw(); } });
   $('#p30copy').addEventListener('click',()=>{
     const L=draw.L||[]; if(!L.length){ toast('Tidak ada baris untuk disalin.'); return; }
     const tsv=[['Aplikasi','Tab','ID','Nama sebelumnya','Nama final 30/11','Slug lama','Slug baru','Status','Keterangan','Dasar keputusan','Feedback Academy','Nama usulan','Catatan Academy','Peninjau'].join('\t'),
@@ -1008,27 +1016,28 @@ function rek30Row({p,f}){
   const dasar = `<span class="st ${D.c}">${esc(D.t)}</span>${f.kembar?`<div class="dn"><span class="st bad">Nama kembar</span> sama dengan ${esc(p.tab)} ${esc(f.kembar)}</div>`:''}${f.note?`<div class="dn">${esc(f.note)}</div>`:''}${acad}${seo}${long?`<button class="linkbtn r30x">${open?'Ringkas':'Lihat lengkap'}</button>`:''}`;
   return `<tr data-key="${esc(p.key)}" class="prow d30-${f.d}"><td class="cardc"><a href="#app-${p.app}" class="after" style="text-decoration:none">${LOGOS[p.app]?`<img class="lg" src="${LOGOS[p.app]}" alt="">`:''}${esc(a?a.name:p.app)}</a><div><span class="tab-pill">${esc(p.tab)}</span> <span class="count">#${esc(p.id)}</span></div></td>
     ${stepCell(1,'Awal',s1)}${stepCell(2,'Perubahan pertama',s2,baru?undefined:s1)}${c3}
-    <td class="step s4b"><span class="sn">4</span>${c4}</td><td class="step s5"><span class="sn">5</span>${c5}</td><td class="dasar">${dasar}</td></tr>`;
+    <td class="step s4b"><span class="sn">4</span>${c4}</td><td class="step s5"><span class="sn">5</span>${c5}</td><td class="dasar">${dasar}</td><td class="seoc">${fb30Cell(p.key)}</td></tr>`;
 }
 function vRekap30(){
   const K='r30';
   const saved=(()=>{ try{ return JSON.parse(store.get(K,'{}')); }catch(e){ return {}; } })();
-  let app=saved.app||'', tab=saved.tab||'', show=saved.show||'ubah', dd=saved.dd||'', q='', limit=60;
+  let app=saved.app||'', tab=saved.tab||'', show=saved.show||'ubah', dd=saved.dd||'', fbf='', q='', limit=60;
   const appsList=DATA.filter(a=>REK.some(p=>p.app===a.slug));
   const rel=x=>x.f.name!==x.f.old||['dibahas','belum','urgent'].includes(x.f.d);
   view.innerHTML=`<div class="panel"><h2>Rekap nama final yang sudah disepakati · 30/11/2026</h2>
     <p class="lead">Lanjutan dari <a href="#rekap">Tinjauan 20/11</a>. Tahap 1–4 sama seperti di tinjauan. Tahap 5 adalah <b>nama final yang sudah disepakati</b> dari status dan catatan tim Academy, balasan tim SEO, dan perubahan tim produk 30/11. Kolom terakhir menjelaskan dasar keputusannya. Card yang masih dibahas atau belum ditinjau ditandai <b>Belum final</b>.</p>
     <div class="stats" id="r30stats"></div></div>
    <div class="panel"><h2>Rekap per card</h2>
-    <div class="appchips" id="r30apps"></div>
+    <div class="appchips" id="r30apps"></div><div id="r30note"></div>
     <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="r30q" type="search" placeholder="Cari nama di tahap mana pun, slug, #id..." aria-label="Cari card"></div>
       <div class="seg" role="group" aria-label="Saring tab">${['','Tryout','Latsol','Course'].map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${k||'Semua tab'}</button>`).join('')}</div>
       <select class="sel" id="r30show" aria-label="Tampilkan"><option value="ubah">Hanya yang berubah / perlu keputusan</option><option value="semua">Semua card</option></select>
       <select class="sel" id="r30d" aria-label="Saring dasar keputusan"><option value="">Semua keputusan</option>${Object.entries(D30).map(([k,d])=>`<option value="${k}">${d.t}</option>`).join('')}<option value="kembar">Nama final kembar</option></select>
+      <select class="sel" id="r30fb" aria-label="Saring feedback"><option value="">Semua feedback</option><option value="ada">Ada feedback</option><option value="revisi">Perlu revisi</option><option value="tidak">Tidak perlu revisi</option><option value="belum">Belum ada feedback</option></select>
       <span class="count" id="r30c"></span></div>
     <div class="bar" style="margin-top:-10px"><button class="btn ghost" id="r30copy">Salin nama final (untuk dieksekusi)</button></div>
     <div class="legend4"><span><b>1</b> Awal</span><span><b>2</b> Perubahan pertama (2–11 Nov)</span><span><b>3</b> Revisi (nama di aplikasi, 19/11)</span><span><b>4</b> Saran 20/11/2026</span><span class="hl5"><b>5</b> Nama final disepakati 30/11</span><span><mark>kata</mark> = kata baru dibanding nama sekarang</span></div>
-    <div class="tscroll"><table class="rtab r30t"><thead><tr><th style="width:120px">Card</th><th>1 · Awal</th><th>2 · Perubahan pertama</th><th>3 · Revisi</th><th>4 · Saran 20/11</th><th class="h5">5 · Nama final 30/11</th><th style="width:250px">Dasar keputusan</th></tr></thead><tbody id="r30t"></tbody></table></div>
+    <div class="tscroll"><table class="rtab r30t"><thead><tr><th style="width:120px">Card</th><th>1 · Awal</th><th>2 · Perubahan pertama</th><th>3 · Revisi</th><th>4 · Saran 20/11</th><th class="h5">5 · Nama final 30/11</th><th style="width:250px">Dasar keputusan</th><th class="hseo" style="width:230px">Feedback tim Academy</th></tr></thead><tbody id="r30t"></tbody></table></div>
     <div style="text-align:center;margin-top:12px"><button class="btn ghost" id="r30more" hidden>Tampilkan lebih banyak</button></div></div>`;
   $('#r30show').value=show; $('#r30d').value=dd;
   const remember=()=>store.set(K,JSON.stringify({app,tab,show,dd}));
@@ -1038,12 +1047,13 @@ function vRekap30(){
     const A=all();
     const nChg=A.filter(x=>!x.f.usul&&x.f.name!==x.f.old).length, nDis=A.filter(x=>x.f.d==='dibahas').length, nBel=A.filter(x=>x.f.d==='belum').length, nTol=A.filter(x=>x.f.d==='tetap').length;
     $('#r30stats').innerHTML=`<div class="stat"><div class="k">Card aktif</div><div class="v">${A.length.toLocaleString('id-ID')}</div></div><div class="stat"><div class="k">Nama final berubah</div><div class="v" style="color:var(--ok)">${nChg}</div></div><div class="stat"><div class="k">Tetap (tidak dipakai)</div><div class="v">${nTol}</div></div><div class="stat"><div class="k">Masih dibahas</div><div class="v warn">${nDis}</div></div><div class="stat"><div class="k">Belum ditinjau</div><div class="v">${nBel}</div></div><div class="stat"><div class="k">Perubahan tim produk</div><div class="v" style="color:var(--bad)">${Object.keys(URG30).length}</div></div>${DBSTATE==='ok'?'':`<div class="note" style="grid-column:1/-1">${DBSTATE==='loading'?'Memuat status tinjauan…':'Data tinjauan belum termuat, nama final mungkin belum lengkap.'}</div>`}`;
+    $('#r30note').innerHTML=storeNote();
     $('#r30apps').innerHTML=[['','Semua aplikasi'],...appsList.map(a=>[a.slug,a.name])].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===app}">${k&&LOGOS[k]?`<img class="lg" src="${LOGOS[k]}" alt="">`:''}${esc(l)} <span class="count">${A.filter(x=>(!k||x.p.app===k)&&rel(x)).length}</span></button>`).join('');
     const ql=q.toLowerCase();
-    const L=A.filter(x=>(!app||x.p.app===app)&&(!tab||x.p.tab===tab)&&(show==='semua'||rel(x))&&(!dd||(dd==='kembar'?!!x.f.kembar:x.f.d===dd))
+    const L=A.filter(x=>(!app||x.p.app===app)&&(!tab||x.p.tab===tab)&&(show==='semua'||rel(x))&&(!dd||(dd==='kembar'?!!x.f.kembar:x.f.d===dd))&&(!fbf||(fbf==='ada'?!!(FB30[x.p.key]&&(FB30[x.p.key].k||FB30[x.p.key].catatan||FB30[x.p.key].nama)):fbf==='belum'?!(FB30[x.p.key]&&(FB30[x.p.key].k||FB30[x.p.key].catatan||FB30[x.p.key].nama)):FB30[x.p.key]?.k===fbf))
       &&(!ql||[x.p.s1,x.p.s2,x.p.s3,x.p.s4,x.f.name,slug2(x.f.name),'#'+x.p.id,BY[x.p.app]?.name].join(' ').toLowerCase().includes(ql)));
     $('#r30c').textContent=`${L.length} card`;
-    $('#r30t').innerHTML=L.slice(0,limit).map(rek30Row).join('')||`<tr><td colspan="7"><div class="empty">Tidak ada card yang cocok.</div></td></tr>`;
+    $('#r30t').innerHTML=L.slice(0,limit).map(rek30Row).join('')||`<tr><td colspan="8"><div class="empty">Tidak ada card yang cocok.</div></td></tr>`;
     $('#r30more').hidden=L.length<=limit; $('#r30more').textContent=`Tampilkan lebih banyak (${L.length-limit} lagi)`;
     draw.L=L;
   };
@@ -1053,7 +1063,9 @@ function vRekap30(){
   $('#r30q').addEventListener('input',e=>{ q=e.target.value.trim(); limit=60; draw(); });
   $('#r30show').addEventListener('change',e=>{ show=e.target.value; limit=60; remember(); draw(); });
   $('#r30d').addEventListener('change',e=>{ dd=e.target.value; limit=60; remember(); draw(); });
+  $('#r30fb').addEventListener('change',e=>{ fbf=e.target.value; limit=60; draw(); });
   $('#r30more').addEventListener('click',()=>{ limit+=100; draw(); });
+  fb30Bind($('#r30t'),()=>draw());
   $('#r30t').addEventListener('click',e=>{ const b=e.target.closest('.r30x'); if(!b) return; const k=b.closest('tr').dataset.key; R30OPEN.has(k)?R30OPEN.delete(k):R30OPEN.add(k); draw(); });
   $('#r30copy').addEventListener('click',()=>{
     const rows=(draw.L||[]).filter(x=>!x.f.usul&&x.f.name!==x.f.old);
