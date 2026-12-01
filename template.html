@@ -676,7 +676,7 @@ function vPerubahan3011(){
    <div class="panel"><h2>Daftar perubahan</h2>
     <div class="appchips" id="p30apps"></div><div id="p30note"></div>
     <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="p30q" type="search" placeholder="Cari nama, slug, #id..." aria-label="Cari card"></div>
-      <select class="sel" id="p30st" aria-label="Saring status"><option value="ubah">Yang diubah / akan diubah</option><option value="berhasil">Berhasil diubah</option><option value="gagal">Gagal</option><option value="rencana">Belum dieksekusi</option><option value="lewat">Dilewati</option><option value="sesuai">Sudah sesuai</option><option value="semua">Semua card</option></select>
+      <select class="sel" id="p30st" aria-label="Saring status"><option value="ubah">Yang diubah / akan diubah</option><option value="berhasil">Berhasil diubah</option><option value="gagal">Gagal</option><option value="rencana">Belum dieksekusi</option><option value="lewat">Dilewati</option><option value="sesuai">Sudah sesuai</option><option value="kembar">Ditahan: nama final kembar</option><option value="semua">Semua card</option></select>
       <select class="sel" id="p30fb" aria-label="Saring feedback"><option value="">Semua feedback</option><option value="belum">Belum ada feedback</option><option value="revisi">Perlu revisi</option><option value="tidak">Tidak perlu revisi</option></select>
       <span class="count" id="p30c"></span></div>
     <div class="bar" style="margin-top:-10px"><button class="btn ghost" id="p30copy">Salin daftar (format tabel)</button></div>
@@ -685,7 +685,7 @@ function vPerubahan3011(){
   $('#p30st').value=P30F.st; $('#p30fb').value=P30F.fb; $('#p30q').value=P30F.q;
   const isUbah=r=>['berhasil','seo_ok','rencana','gagal'].includes(r.status);
   const list=()=>{ const q=P30F.q.toLowerCase(); return P30.filter(r=>(!P30F.app||r.app===P30F.app)
-      &&(P30F.st==='semua'||(P30F.st==='ubah'?isUbah(r):(P30F.st==='berhasil'?['berhasil','seo_ok'].includes(r.status):r.status===P30F.st)))
+      &&(P30F.st==='semua'||(P30F.st==='kembar'?(r.status==='lewat'&&String(r.pesan||'').startsWith('Nama final kembar')):false)||(P30F.st==='ubah'?isUbah(r):(P30F.st==='berhasil'?['berhasil','seo_ok'].includes(r.status):r.status===P30F.st)))
       &&(!P30F.fb||(P30F.fb==='belum'?!FB30[r.key]?.k:FB30[r.key]?.k===P30F.fb))
       &&(!q||[r.nama_before,r.nama_final,r.card_id,'#'+r.card_id,r.seo_after&&r.seo_after.seo_path_url,BY[r.app]?.name].join(' ').toLowerCase().includes(q))); };
   const draw=()=>{
@@ -1005,7 +1005,7 @@ function rek30Row({p,f}){
   const open=R30OPEN.has(p.key), long=(r.catatan||'').length>110||(fb.feedback||'').length>110;
   const acad = r.status&&r.status!=='menunggu' ? `<div class="dl"><b>Academy</b> <span class="st ${ST[r.status].c}">${ST[r.status].t}</span>${r.nama?` → ${esc(r.nama)}`:''}${r.catatan?`<div class="dq">${esc(open?r.catatan:cut(r.catatan,110))}</div>`:''}</div>` : '';
   const seo = fb.feedback ? `<div class="dl"><b>Tim SEO</b><div class="dq">${esc(open?fb.feedback:cut(fb.feedback,110))}</div></div>` : '';
-  const dasar = `<span class="st ${D.c}">${esc(D.t)}</span>${f.note?`<div class="dn">${esc(f.note)}</div>`:''}${acad}${seo}${long?`<button class="linkbtn r30x">${open?'Ringkas':'Lihat lengkap'}</button>`:''}`;
+  const dasar = `<span class="st ${D.c}">${esc(D.t)}</span>${f.kembar?`<div class="dn"><span class="st bad">Nama kembar</span> sama dengan ${esc(p.tab)} ${esc(f.kembar)}</div>`:''}${f.note?`<div class="dn">${esc(f.note)}</div>`:''}${acad}${seo}${long?`<button class="linkbtn r30x">${open?'Ringkas':'Lihat lengkap'}</button>`:''}`;
   return `<tr data-key="${esc(p.key)}" class="prow d30-${f.d}"><td class="cardc"><a href="#app-${p.app}" class="after" style="text-decoration:none">${LOGOS[p.app]?`<img class="lg" src="${LOGOS[p.app]}" alt="">`:''}${esc(a?a.name:p.app)}</a><div><span class="tab-pill">${esc(p.tab)}</span> <span class="count">#${esc(p.id)}</span></div></td>
     ${stepCell(1,'Awal',s1)}${stepCell(2,'Perubahan pertama',s2,baru?undefined:s1)}${c3}
     <td class="step s4b"><span class="sn">4</span>${c4}</td><td class="step s5"><span class="sn">5</span>${c5}</td><td class="dasar">${dasar}</td></tr>`;
@@ -1024,7 +1024,7 @@ function vRekap30(){
     <div class="bar"><div class="searchbox">${ICON_SEARCH}<input id="r30q" type="search" placeholder="Cari nama di tahap mana pun, slug, #id..." aria-label="Cari card"></div>
       <div class="seg" role="group" aria-label="Saring tab">${['','Tryout','Latsol','Course'].map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${k||'Semua tab'}</button>`).join('')}</div>
       <select class="sel" id="r30show" aria-label="Tampilkan"><option value="ubah">Hanya yang berubah / perlu keputusan</option><option value="semua">Semua card</option></select>
-      <select class="sel" id="r30d" aria-label="Saring dasar keputusan"><option value="">Semua keputusan</option>${Object.entries(D30).map(([k,d])=>`<option value="${k}">${d.t}</option>`).join('')}</select>
+      <select class="sel" id="r30d" aria-label="Saring dasar keputusan"><option value="">Semua keputusan</option>${Object.entries(D30).map(([k,d])=>`<option value="${k}">${d.t}</option>`).join('')}<option value="kembar">Nama final kembar</option></select>
       <span class="count" id="r30c"></span></div>
     <div class="bar" style="margin-top:-10px"><button class="btn ghost" id="r30copy">Salin nama final (untuk dieksekusi)</button></div>
     <div class="legend4"><span><b>1</b> Awal</span><span><b>2</b> Perubahan pertama (2–11 Nov)</span><span><b>3</b> Revisi (nama di aplikasi, 19/11)</span><span><b>4</b> Saran 20/11/2026</span><span class="hl5"><b>5</b> Nama final disepakati 30/11</span><span><mark>kata</mark> = kata baru dibanding nama sekarang</span></div>
@@ -1032,14 +1032,15 @@ function vRekap30(){
     <div style="text-align:center;margin-top:12px"><button class="btn ghost" id="r30more" hidden>Tampilkan lebih banyak</button></div></div>`;
   $('#r30show').value=show; $('#r30d').value=dd;
   const remember=()=>store.set(K,JSON.stringify({app,tab,show,dd}));
-  const all=()=>REK.map(p=>({p,f:final30(p)}));
+  const nk=s=>String(s||'').toLowerCase().replace(/\s+-\s+/g,' ').replace(/\s+/g,' ').trim();
+  const all=()=>{ const A=REK.map(p=>({p,f:{...final30(p)}})); const g={}; A.forEach(x=>{ const k=x.p.app+'|'+x.p.tab+'|'+nk(x.f.name); (g[k]=g[k]||[]).push(x); }); Object.values(g).forEach(arr=>{ if(arr.length>1) arr.forEach(x=>{ x.f.kembar=arr.filter(y=>y!==x).map(y=>'#'+y.p.id).join(', '); }); }); return A; };
   const draw=()=>{
     const A=all();
     const nChg=A.filter(x=>!x.f.usul&&x.f.name!==x.f.old).length, nDis=A.filter(x=>x.f.d==='dibahas').length, nBel=A.filter(x=>x.f.d==='belum').length, nTol=A.filter(x=>x.f.d==='tetap').length;
     $('#r30stats').innerHTML=`<div class="stat"><div class="k">Card aktif</div><div class="v">${A.length.toLocaleString('id-ID')}</div></div><div class="stat"><div class="k">Nama final berubah</div><div class="v" style="color:var(--ok)">${nChg}</div></div><div class="stat"><div class="k">Tetap (tidak dipakai)</div><div class="v">${nTol}</div></div><div class="stat"><div class="k">Masih dibahas</div><div class="v warn">${nDis}</div></div><div class="stat"><div class="k">Belum ditinjau</div><div class="v">${nBel}</div></div><div class="stat"><div class="k">Perubahan tim produk</div><div class="v" style="color:var(--bad)">${Object.keys(URG30).length}</div></div>${DBSTATE==='ok'?'':`<div class="note" style="grid-column:1/-1">${DBSTATE==='loading'?'Memuat status tinjauan…':'Data tinjauan belum termuat, nama final mungkin belum lengkap.'}</div>`}`;
     $('#r30apps').innerHTML=[['','Semua aplikasi'],...appsList.map(a=>[a.slug,a.name])].map(([k,l])=>`<button data-a="${k}" aria-pressed="${k===app}">${k&&LOGOS[k]?`<img class="lg" src="${LOGOS[k]}" alt="">`:''}${esc(l)} <span class="count">${A.filter(x=>(!k||x.p.app===k)&&rel(x)).length}</span></button>`).join('');
     const ql=q.toLowerCase();
-    const L=A.filter(x=>(!app||x.p.app===app)&&(!tab||x.p.tab===tab)&&(show==='semua'||rel(x))&&(!dd||x.f.d===dd)
+    const L=A.filter(x=>(!app||x.p.app===app)&&(!tab||x.p.tab===tab)&&(show==='semua'||rel(x))&&(!dd||(dd==='kembar'?!!x.f.kembar:x.f.d===dd))
       &&(!ql||[x.p.s1,x.p.s2,x.p.s3,x.p.s4,x.f.name,slug2(x.f.name),'#'+x.p.id,BY[x.p.app]?.name].join(' ').toLowerCase().includes(ql)));
     $('#r30c').textContent=`${L.length} card`;
     $('#r30t').innerHTML=L.slice(0,limit).map(rek30Row).join('')||`<tr><td colspan="7"><div class="empty">Tidak ada card yang cocok.</div></td></tr>`;
